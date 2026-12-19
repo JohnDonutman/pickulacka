@@ -1,83 +1,106 @@
 package com.nyklundamade.pickulacka.fragmenty;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.media.MediaPlayer;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.SeekBar;
 import android.widget.TextView;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import com.nyklundamade.pickulacka.MeracHlasitosti;
 import com.nyklundamade.pickulacka.R;
-import org.jetbrains.annotations.NotNull;
 
-public class PrdyFragment extends Fragment {
+import java.io.File;
+import java.io.IOException;
+
+public class PrdyFragment extends Fragment implements MeracHlasitosti.Posluchac {
+
+    private static final String LOG_TAG = "PrdyFragment";
+
+    private final MeracHlasitosti merac = new MeracHlasitosti();
+    private File souborNahravky;
+    private MediaPlayer player = null;
 
     private SeekBar prduchSeekbar, prdZvukSeekbar;
-    private TextView fyzikalniProjevyTextView, nazevPrduchTextView, intenzitaPrduTextView, nazevPrdZvukTextView;
+    private Button prdNahrajButton, prehrajPrdButton;
+    private TextView fyzikalniProjevyTextView, nazevPrduchTextView, intenzitaPrduTextView, nazevPrdZvukTextView, infoPrdTextView;
+
+    private final ActivityResultLauncher<String> zadostOMikrofon = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(),
+            povoleno -> {
+                if (povoleno) {
+                    spustMereni();
+                } else if (infoPrdTextView != null) {
+                    infoPrdTextView.setText(R.string.prd_bez_mikrofonu);
+                }
+            });
 
     @Nullable
-    @org.jetbrains.annotations.Nullable
     @Override
-    public View onCreateView(@NonNull @NotNull LayoutInflater inflater, @Nullable @org.jetbrains.annotations.Nullable ViewGroup container, @Nullable @org.jetbrains.annotations.Nullable Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_prdy, container, false);
 
         fyzikalniProjevyTextView = view.findViewById(R.id.textViewPrduchProjevy);
         nazevPrduchTextView = view.findViewById(R.id.textViewPrduchNazev);
         intenzitaPrduTextView = view.findViewById(R.id.textViewPrdDecibely);
         nazevPrdZvukTextView = view.findViewById(R.id.textViewPrdZvukNazev);
+        prdNahrajButton = view.findViewById(R.id.buttonPrdNahraj);
+        infoPrdTextView = view.findViewById(R.id.textViewInfoPrd);
+        prehrajPrdButton = view.findViewById(R.id.buttonPrehrajPrd);
+
+        souborNahravky = new File(requireContext().getCacheDir(), "prdek.wav");
+        prehrajPrdButton.setVisibility(souborNahravky.exists() ? View.VISIBLE : View.GONE);
+
+        prdNahrajButton.setOnClickListener(v -> prepniMereni());
+        prehrajPrdButton.setOnClickListener(v -> prehrajPrd());
 
         prduchSeekbar = view.findViewById(R.id.seekBarPrduchovoCislo);
         prduchSeekbar.setMin(-1);
         prduchSeekbar.setMax(16);
-
-        prduchSeekbar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+        prduchSeekbar.setOnSeekBarChangeListener(new JenZmena() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                nazevPrduchTextView.setText(ukazPrduchovoCisloNazev(progress));
-                fyzikalniProjevyTextView.setText(ukazFyzikalniProjevyPrducha(progress));
-            }
-
-            @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {
-
-            }
-
-            @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {
-
+                zobrazPrducha(progress);
             }
         });
 
         prdZvukSeekbar = view.findViewById(R.id.seekBarPrdZvuk);
         prdZvukSeekbar.setMin(0);
-        prdZvukSeekbar.setMax(130);
-
-        prdZvukSeekbar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+        prdZvukSeekbar.setMax((int) MeracHlasitosti.MAX_DB);
+        prdZvukSeekbar.setOnSeekBarChangeListener(new JenZmena() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                String stupen = String.valueOf(progress);
-                if (progress > 125) {
-                    stupen = ">125";
-                }
-                intenzitaPrduTextView.setText(stupen + " dB");
-                nazevPrdZvukTextView.setText(ukazNazevZvukuPrdu(progress));
-
-            }
-
-            @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {
-
-            }
-
-            @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {
-
+                zobrazIntenzitu(progress);
             }
         });
 
+        // Ať popisky nejsou prázdné, dokud uživatel nepohne posuvníkem
+        zobrazPrducha(prduchSeekbar.getProgress());
+        zobrazIntenzitu(prdZvukSeekbar.getProgress());
+
         return view;
+    }
+
+    private void zobrazPrducha(int stupen) {
+        nazevPrduchTextView.setText(ukazPrduchovoCisloNazev(stupen));
+        fyzikalniProjevyTextView.setText(ukazFyzikalniProjevyPrducha(stupen));
+    }
+
+    private void zobrazIntenzitu(int db) {
+        intenzitaPrduTextView.setText(db > 125
+                ? getString(R.string.prd_db_nad_max)
+                : getString(R.string.prd_db, db));
+        nazevPrdZvukTextView.setText(ukazNazevZvukuPrdu(db));
     }
 
     private String ukazFyzikalniProjevyPrducha(int stupen) {
@@ -268,5 +291,100 @@ public class PrdyFragment extends Fragment {
             nazev = "Sonický třesk";
         }
         return nazev;
+    }
+
+    // ---------- Měření hlasitosti mikrofonem ----------
+
+    private void prepniMereni() {
+        if (merac.bezi()) {
+            merac.zastav();
+            return;
+        }
+        // O mikrofon žádáme až ve chvíli, kdy chce uživatel opravdu měřit
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.RECORD_AUDIO)
+                == PackageManager.PERMISSION_GRANTED) {
+            spustMereni();
+        } else {
+            zadostOMikrofon.launch(Manifest.permission.RECORD_AUDIO);
+        }
+    }
+
+    private void spustMereni() {
+        uvolniPrehravac();
+        if (!merac.spust(requireContext(), souborNahravky, this)) {
+            infoPrdTextView.setText(R.string.prd_mikrofon_chyba);
+            return;
+        }
+        prdZvukSeekbar.setProgress(0);
+        prdZvukSeekbar.setEnabled(false);
+        prdNahrajButton.setText(R.string.zastav_nahravani);
+        prehrajPrdButton.setVisibility(View.GONE);
+        infoPrdTextView.setText(getString(R.string.prd_merim, 0));
+    }
+
+    @Override
+    public void naHladinu(double aktualniDb, double maxDb) {
+        if (getView() == null) {
+            return;
+        }
+        infoPrdTextView.setText(getString(R.string.prd_merim, (int) Math.round(aktualniDb)));
+        prdZvukSeekbar.setProgress((int) Math.round(maxDb));
+    }
+
+    @Override
+    public void naKonec(boolean nahravkaOk, double maxDb) {
+        if (getView() == null) {
+            return;
+        }
+        prdZvukSeekbar.setEnabled(true);
+        prdZvukSeekbar.setProgress((int) Math.round(maxDb));
+        prdNahrajButton.setText(R.string.prdnu_ted);
+        prehrajPrdButton.setVisibility(nahravkaOk ? View.VISIBLE : View.GONE);
+        infoPrdTextView.setText(nahravkaOk
+                ? getString(R.string.prd_vysledek, (int) Math.round(maxDb))
+                : getString(R.string.prd_mikrofon_chyba));
+    }
+
+    private void prehrajPrd() {
+        if (!souborNahravky.exists() || merac.bezi()) {
+            return;
+        }
+        uvolniPrehravac();
+        player = new MediaPlayer();
+        player.setOnCompletionListener(mp -> uvolniPrehravac());
+        try {
+            player.setDataSource(souborNahravky.getAbsolutePath());
+            player.prepare();
+            player.start();
+        } catch (IOException | RuntimeException e) {
+            Log.e(LOG_TAG, "Přehrání se nepodařilo", e);
+            uvolniPrehravac();
+        }
+    }
+
+    private void uvolniPrehravac() {
+        if (player != null) {
+            player.release();
+            player = null;
+        }
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        // Při přechodu na jinou stránku nebo z aplikace uvolníme mikrofon i přehrávač
+        merac.zastav();
+        uvolniPrehravac();
+    }
+
+    /** SeekBar listener, u kterého nás zajímá jen změna hodnoty. */
+    private abstract static class JenZmena implements SeekBar.OnSeekBarChangeListener {
+        @Override
+        public void onStartTrackingTouch(SeekBar seekBar) {
+        }
+
+        @Override
+        public void onStopTrackingTouch(SeekBar seekBar) {
+        }
     }
 }

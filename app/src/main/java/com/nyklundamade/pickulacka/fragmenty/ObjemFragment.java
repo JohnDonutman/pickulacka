@@ -3,7 +3,6 @@ package com.nyklundamade.pickulacka.fragmenty;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.InputFilter;
-import android.text.Spanned;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,12 +14,10 @@ import android.widget.Spinner;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import com.nyklundamade.pickulacka.Cisla;
 import com.nyklundamade.pickulacka.R;
 import com.nyklundamade.pickulacka.enumTridy.ObjemEnum;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class ObjemFragment extends Fragment {
 
@@ -81,23 +78,7 @@ public class ObjemFragment extends Fragment {
         uruguayskyPytelAktualni = 0.0;
         nadrzFabieAktualni = 0.0;
 
-        InputFilter decimalFilter = new InputFilter() {
-            final Pattern pattern = Pattern.compile("[0-9]*\\.?[0-9]*");
-
-            @Override
-            public CharSequence filter(CharSequence source, int start, int end, Spanned dest, int dstart, int dend) {
-                StringBuilder builder = new StringBuilder(dest);
-                builder.replace(dstart, dend, source.subSequence(start, end).toString());
-
-                Matcher matcher = pattern.matcher(builder.toString());
-
-                if (!matcher.matches()) {
-                    return "";
-                }
-
-                return null;
-            }
-        };
+        InputFilter decimalFilter = Cisla.desetinnyFiltr();
 
         brazilskyPytelEditText = view.findViewById(R.id.editTextBrazilskyPytel);
         uruguayskyPytelEditText = view.findViewById(R.id.editTextUruguayskyPytel);
@@ -175,27 +156,10 @@ public class ObjemFragment extends Fragment {
                 uruguayskyPytelAktualni = uruguayskyPytelAktualni * nasobitel * koeficientZnacky;
                 nadrzFabieAktualni = nadrzFabieAktualni * nasobitel * koeficientZnacky;
 
-                // Zaokrouhlení na maximálně 6 desetinných míst
-                brazilskyPytelAktualni = Math.round(brazilskyPytelAktualni * 1e6) / 1e6;
-                uruguayskyPytelAktualni = Math.round(uruguayskyPytelAktualni * 1e6) / 1e6;
-                nadrzFabieAktualni = Math.round(nadrzFabieAktualni * 1e6) / 1e6;
-
                 // a nastavím jako text do polí
-                if (brazilskyPytelAktualni < 0.001) {
-                    brazilskyPytelEditText.setText("0.0");
-                } else {
-                    brazilskyPytelEditText.setText(String.valueOf(brazilskyPytelAktualni));
-                }
-                if (uruguayskyPytelAktualni < 0.001) {
-                    uruguayskyPytelEditText.setText("0.0");
-                } else {
-                    uruguayskyPytelEditText.setText(String.valueOf(uruguayskyPytelAktualni));
-                }
-                if (nadrzFabieAktualni < 0.001) {
-                    nadrzeFabieEditText.setText("0.0");
-                } else {
-                    nadrzeFabieEditText.setText(String.valueOf(nadrzFabieAktualni));
-                }
+                brazilskyPytelEditText.setText(Cisla.formatuj(brazilskyPytelAktualni));
+                uruguayskyPytelEditText.setText(Cisla.formatuj(uruguayskyPytelAktualni));
+                nadrzeFabieEditText.setText(Cisla.formatuj(nadrzFabieAktualni));
 
                 // nastavím novou aktuální značku
                 aktualniZnacka = ObjemEnum.fromString((String) jednotkySpinner.getSelectedItem());
@@ -240,141 +204,52 @@ public class ObjemFragment extends Fragment {
     }
 
     private void pocitejObjem(Editable objemEditable) {
-        String objemString = objemEditable.toString();
-
-        if (objemString.isEmpty()) {
-            objemString = "0";
-        }
-
-        objemAktualni = Double.parseDouble(objemString);
+        objemAktualni = Cisla.parsuj(objemEditable);
 
         // výpočet podle litrů
         brazilskyPytelAktualni = objemAktualni / 7.29 * koeficientZnacky;
         uruguayskyPytelAktualni = objemAktualni / 0.25 * koeficientZnacky;
         nadrzFabieAktualni = objemAktualni / 45 * koeficientZnacky;
 
-        // Zaokrouhlení na maximálně 6 desetinných míst
-        brazilskyPytelAktualni = Math.round(brazilskyPytelAktualni * 1e6) / 1e6;
-        uruguayskyPytelAktualni = Math.round(uruguayskyPytelAktualni * 1e6) / 1e6;
-        nadrzFabieAktualni = Math.round(nadrzFabieAktualni * 1e6) / 1e6;
-
-        if (brazilskyPytelAktualni < 0.001) {
-            brazilskyPytelEditText.setText("0.0");
-        } else {
-            brazilskyPytelEditText.setText(String.valueOf(brazilskyPytelAktualni));
-        }
-        if (uruguayskyPytelAktualni < 0.001) {
-            uruguayskyPytelEditText.setText("0.0");
-        } else {
-            uruguayskyPytelEditText.setText(String.valueOf(uruguayskyPytelAktualni));
-        }
-        if (nadrzFabieAktualni < 0.001) {
-            nadrzeFabieEditText.setText("0.0");
-        } else {
-            nadrzeFabieEditText.setText(String.valueOf(nadrzFabieAktualni));
-        }
+        brazilskyPytelEditText.setText(Cisla.formatuj(brazilskyPytelAktualni));
+        uruguayskyPytelEditText.setText(Cisla.formatuj(uruguayskyPytelAktualni));
+        nadrzeFabieEditText.setText(Cisla.formatuj(nadrzFabieAktualni));
     }
 
     private void pocitejBrazilskePytle(Editable pytleEditable) {
-        String pytleString = pytleEditable.toString();
-        if (pytleString.isEmpty()) {
-            pytleString = "0";
-        }
-
-        brazilskyPytelAktualni = Double.parseDouble(pytleString);
+        brazilskyPytelAktualni = Cisla.parsuj(pytleEditable);
 
         objemAktualni = brazilskyPytelAktualni * 7.29 / koeficientZnacky;
         uruguayskyPytelAktualni = objemAktualni / 0.25 * koeficientZnacky;
         nadrzFabieAktualni = objemAktualni / 45 * koeficientZnacky;
 
-        // Zaokrouhlení na maximálně 6 desetinných míst
-        objemAktualni = Math.round(objemAktualni * 1e6) / 1e6;
-        uruguayskyPytelAktualni = Math.round(uruguayskyPytelAktualni * 1e6) / 1e6;
-        nadrzFabieAktualni = Math.round(nadrzFabieAktualni * 1e6) / 1e6;
-
-        if (objemAktualni < 0.001) {
-            objemEditText.setText("0.0");
-        } else {
-            objemEditText.setText(String.valueOf(objemAktualni));
-        }
-        if (uruguayskyPytelAktualni < 0.001) {
-            uruguayskyPytelEditText.setText("0.0");
-        } else {
-            uruguayskyPytelEditText.setText(String.valueOf(uruguayskyPytelAktualni));
-        }
-        if (nadrzFabieAktualni < 0.001) {
-            nadrzeFabieEditText.setText("0.0");
-        } else {
-            nadrzeFabieEditText.setText(String.valueOf(nadrzFabieAktualni));
-        }
+        objemEditText.setText(Cisla.formatuj(objemAktualni));
+        uruguayskyPytelEditText.setText(Cisla.formatuj(uruguayskyPytelAktualni));
+        nadrzeFabieEditText.setText(Cisla.formatuj(nadrzFabieAktualni));
 
     }
 
     private void pocitejUruguayskePytle(Editable pytleEditable) {
-        String pytleString = pytleEditable.toString();
-        if (pytleString.isEmpty()) {
-            pytleString = "0";
-        }
-
-        uruguayskyPytelAktualni = Double.parseDouble(pytleString);
+        uruguayskyPytelAktualni = Cisla.parsuj(pytleEditable);
 
         objemAktualni = uruguayskyPytelAktualni * 0.25 / koeficientZnacky;
         brazilskyPytelAktualni = objemAktualni / 7.29 * koeficientZnacky;
         nadrzFabieAktualni = objemAktualni / 45 * koeficientZnacky;
 
-        // Zaokrouhlení na maximálně 6 desetinných míst
-        objemAktualni = Math.round(objemAktualni * 1e6) / 1e6;
-        brazilskyPytelAktualni = Math.round(brazilskyPytelAktualni * 1e6) / 1e6;
-        nadrzFabieAktualni = Math.round(nadrzFabieAktualni * 1e6) / 1e6;
-
-        if (brazilskyPytelAktualni < 0.001) {
-            brazilskyPytelEditText.setText("0.0");
-        } else {
-            brazilskyPytelEditText.setText(String.valueOf(brazilskyPytelAktualni));
-        }
-        if (objemAktualni < 0.001) {
-            objemEditText.setText("0.0");
-        } else {
-            objemEditText.setText(String.valueOf(objemAktualni));
-        }
-        if (nadrzFabieAktualni < 0.001) {
-            nadrzeFabieEditText.setText("0.0");
-        } else {
-            nadrzeFabieEditText.setText(String.valueOf(nadrzFabieAktualni));
-        }
+        brazilskyPytelEditText.setText(Cisla.formatuj(brazilskyPytelAktualni));
+        objemEditText.setText(Cisla.formatuj(objemAktualni));
+        nadrzeFabieEditText.setText(Cisla.formatuj(nadrzFabieAktualni));
     }
 
     private void pocitejNadrze(Editable nadrzeEditable) {
-        String nadrzeString = nadrzeEditable.toString();
-        if (nadrzeString.isEmpty()) {
-            nadrzeString = "0";
-        }
-
-        nadrzFabieAktualni = Double.parseDouble(nadrzeString);
+        nadrzFabieAktualni = Cisla.parsuj(nadrzeEditable);
 
         objemAktualni = nadrzFabieAktualni * 45 / koeficientZnacky;
         uruguayskyPytelAktualni = objemAktualni / 0.25 * koeficientZnacky;
         brazilskyPytelAktualni = objemAktualni / 7.29 * koeficientZnacky;
 
-        // Zaokrouhlení na maximálně 6 desetinných míst
-        objemAktualni = Math.round(objemAktualni * 1e6) / 1e6;
-        brazilskyPytelAktualni = Math.round(brazilskyPytelAktualni * 1e6) / 1e6;
-        uruguayskyPytelAktualni = Math.round(uruguayskyPytelAktualni * 1e6) / 1e6;
-
-        if (brazilskyPytelAktualni < 0.001) {
-            brazilskyPytelEditText.setText("0.0");
-        } else {
-            brazilskyPytelEditText.setText(String.valueOf(brazilskyPytelAktualni));
-        }
-        if (uruguayskyPytelAktualni < 0.001) {
-            uruguayskyPytelEditText.setText("0.0");
-        } else {
-            uruguayskyPytelEditText.setText(String.valueOf(uruguayskyPytelAktualni));
-        }
-        if (objemAktualni < 0.001) {
-            objemEditText.setText("0.0");
-        } else {
-            objemEditText.setText(String.valueOf(objemAktualni));
-        }
+        brazilskyPytelEditText.setText(Cisla.formatuj(brazilskyPytelAktualni));
+        uruguayskyPytelEditText.setText(Cisla.formatuj(uruguayskyPytelAktualni));
+        objemEditText.setText(Cisla.formatuj(objemAktualni));
     }
 }

@@ -1,6 +1,13 @@
 package com.nyklundamade.pickulacka;
 
+import android.content.res.Configuration;
 import android.os.Bundle;
+import android.view.View;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
@@ -8,25 +15,29 @@ import androidx.viewpager2.widget.ViewPager2;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdView;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.ump.UserMessagingPlatform;
 import com.nyklundamade.pickulacka.fragmenty.*;
 
 public class MainActivity extends FragmentActivity {
 
     private ViewPager2 hlavniViewPager;
     private static final int POCET_FRAGMENTU = 5;
-    private FragmentStateAdapter pagerAdapter;
     private BottomNavigationView dolniMenuBottomNavigation;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        nastavOdsazeniOdSystemovychList();
 
+        // Reklamu načteme jen tehdy, když to souhlas uživatele (GDPR/UMP) dovoluje
         AdView bannerAd = findViewById(R.id.adView);
-        AdRequest adRequest = new AdRequest.Builder().build();
-        bannerAd.loadAd(adRequest);
+        if (UserMessagingPlatform.getConsentInformation(this).canRequestAds()) {
+            AdRequest adRequest = new AdRequest.Builder().build();
+            bannerAd.loadAd(adRequest);
+        }
 
-        pagerAdapter = new ScreenSlidePagerAdapter(this);
+        FragmentStateAdapter pagerAdapter = new ScreenSlidePagerAdapter(this);
 
         dolniMenuBottomNavigation = findViewById(R.id.bottomNavigationDolniMenu);
         dolniMenuBottomNavigation.setOnItemSelectedListener(item -> {
@@ -73,7 +84,30 @@ public class MainActivity extends FragmentActivity {
         });
     }
 
-        private static class ScreenSlidePagerAdapter extends FragmentStateAdapter {
+    /**
+     * Od targetSdk 35 kreslí Android aplikaci pod stavový a navigační řádek (edge-to-edge).
+     * Obsah proto odsadíme, aby reklama nahoře nezajížděla pod stavový řádek
+     * a pole nezakrývala klávesnice. Spodní menu si odsazení řeší samo.
+     */
+    private void nastavOdsazeniOdSystemovychList() {
+        View koren = findViewById(R.id.hlavniLayout);
+        ViewCompat.setOnApplyWindowInsetsListener(koren, (v, insets) -> {
+            Insets listy = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            Insets klavesnice = insets.getInsets(WindowInsetsCompat.Type.ime());
+            int spodek = Math.max(0, klavesnice.bottom - listy.bottom);
+            v.setPadding(listy.left, listy.top, listy.right, spodek);
+            return insets;
+        });
+
+        // Ikony ve stavovém řádku: tmavé ve světlém režimu, světlé v tmavém
+        boolean tmavyRezim = (getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        WindowInsetsControllerCompat ovladac = WindowCompat.getInsetsController(getWindow(), koren);
+        ovladac.setAppearanceLightStatusBars(!tmavyRezim);
+        ovladac.setAppearanceLightNavigationBars(!tmavyRezim);
+    }
+
+    private static class ScreenSlidePagerAdapter extends FragmentStateAdapter {
         public ScreenSlidePagerAdapter(FragmentActivity fa) {
             super(fa);
         }

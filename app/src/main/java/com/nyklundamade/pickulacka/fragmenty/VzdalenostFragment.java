@@ -3,7 +3,6 @@ package com.nyklundamade.pickulacka.fragmenty;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.InputFilter;
-import android.text.Spanned;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,18 +14,22 @@ import android.widget.Spinner;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import com.nyklundamade.pickulacka.Cisla;
 import com.nyklundamade.pickulacka.R;
 import com.nyklundamade.pickulacka.enumTridy.VzdalenostEnum;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 public class VzdalenostFragment extends Fragment {
 
-    Spinner jednotkySpinner;
-    EditText palceEditText, penisyEditText, schodyEditText, sloniEditText, fabieEditText, danEditText, stadionyEditText, glompyEditText, zemekouleEditText, geldolfyEditText, vzdalenostEditText;
-    private double koeficientZnacky, palceAktualni, penisyAktualni, schodyAktualni, sloniAktualni, fabieAktualni, danAktualni, stadionyAktualni, glompyAktualni, zemekouleAktualni, geldolfyAktualni, vzdalenostAktualni;
+    private Spinner jednotkySpinner;
+    private EditText palceEditText, penisyEditText, schodyEditText,
+            sloniEditText, fabieEditText, danEditText, stadionyEditText,
+            glompyEditText, zemekouleEditText, geldolfyEditText, vzdalenostEditText,
+            bazenyEditText, vaclavakyEditText;
+    private double koeficientZnacky, palceAktualni, penisyAktualni,
+            schodyAktualni, sloniAktualni, fabieAktualni, danAktualni,
+            stadionyAktualni, glompyAktualni, zemekouleAktualni, geldolfyAktualni,
+            vzdalenostAktualni, bazenyAktualni, vaclavakyAktualni;
     private VzdalenostEnum aktualniZnacka;
     private final TextWatcher textWatcher = new TextWatcher() {
         @Override
@@ -62,6 +65,10 @@ public class VzdalenostFragment extends Fragment {
                 pocitejGeldolfy(s);
             } else if (vzdalenostEditText.isFocused()) {
                 pocitejVzdalenost(s);
+            } else if (bazenyEditText.isFocused()) {
+                pocitejBazeny(s);
+            } else if (vaclavakyEditText.isFocused()) {
+                pocitejVaclavaky(s);
             }
 
         }
@@ -84,6 +91,8 @@ public class VzdalenostFragment extends Fragment {
                 zemekouleEditText.removeTextChangedListener(textWatcher);
                 geldolfyEditText.removeTextChangedListener(textWatcher);
                 vzdalenostEditText.removeTextChangedListener(textWatcher);
+                bazenyEditText.removeTextChangedListener(textWatcher);
+                vaclavakyEditText.removeTextChangedListener(textWatcher);
 
                 editText.addTextChangedListener(textWatcher);
             }
@@ -109,24 +118,10 @@ public class VzdalenostFragment extends Fragment {
         zemekouleAktualni = 0.0;
         geldolfyAktualni = 0.0;
         vzdalenostAktualni = 0.0;
+        bazenyAktualni = 0.0;
+        vaclavakyAktualni = 0.0;
 
-        InputFilter decimalFilter = new InputFilter() {
-            final Pattern pattern = Pattern.compile("[0-9]*\\.?[0-9]*");
-
-            @Override
-            public CharSequence filter(CharSequence source, int start, int end, Spanned dest, int dstart, int dend) {
-                StringBuilder builder = new StringBuilder(dest);
-                builder.replace(dstart, dend, source.subSequence(start, end).toString());
-
-                Matcher matcher = pattern.matcher(builder.toString());
-
-                if (!matcher.matches()) {
-                    return "";
-                }
-
-                return null;
-            }
-        };
+        InputFilter decimalFilter = Cisla.desetinnyFiltr();
 
         vzdalenostEditText = view.findViewById(R.id.editTextVzdalenost);
         palceEditText = view.findViewById(R.id.editTextPalce);
@@ -139,6 +134,8 @@ public class VzdalenostFragment extends Fragment {
         glompyEditText = view.findViewById(R.id.editTextGlompy);
         zemekouleEditText = view.findViewById(R.id.editTextZemekoule);
         geldolfyEditText = view.findViewById(R.id.editTextGeldolfy);
+        bazenyEditText = view.findViewById(R.id.editTextBazeny);
+        vaclavakyEditText = view.findViewById(R.id.editTextVaclavaky);
 
         vzdalenostEditText.setFilters(new InputFilter[]{decimalFilter});
         palceEditText.setFilters(new InputFilter[]{decimalFilter});
@@ -151,6 +148,8 @@ public class VzdalenostFragment extends Fragment {
         glompyEditText.setFilters(new InputFilter[]{decimalFilter});
         zemekouleEditText.setFilters(new InputFilter[]{decimalFilter});
         geldolfyEditText.setFilters(new InputFilter[]{decimalFilter});
+        bazenyEditText.setFilters(new InputFilter[]{decimalFilter});
+        vaclavakyEditText.setFilters(new InputFilter[]{decimalFilter});
 
         vzdalenostEditText.setOnFocusChangeListener(onFocusChangeListener);
         palceEditText.setOnFocusChangeListener(onFocusChangeListener);
@@ -163,6 +162,8 @@ public class VzdalenostFragment extends Fragment {
         glompyEditText.setOnFocusChangeListener(onFocusChangeListener);
         zemekouleEditText.setOnFocusChangeListener(onFocusChangeListener);
         geldolfyEditText.setOnFocusChangeListener(onFocusChangeListener);
+        bazenyEditText.setOnFocusChangeListener(onFocusChangeListener);
+        vaclavakyEditText.setOnFocusChangeListener(onFocusChangeListener);
 
         jednotkySpinner = view.findViewById(R.id.spinnerJendotkyVzdalenost);
 
@@ -193,6 +194,8 @@ public class VzdalenostFragment extends Fragment {
                 glompyEditText.removeTextChangedListener(textWatcher);
                 zemekouleEditText.removeTextChangedListener(textWatcher);
                 geldolfyEditText.removeTextChangedListener(textWatcher);
+                bazenyEditText.removeTextChangedListener(textWatcher);
+                vaclavakyEditText.removeTextChangedListener(textWatcher);
 
                 double nasobitel = getNasobitel();
 
@@ -231,70 +234,22 @@ public class VzdalenostFragment extends Fragment {
                 glompyAktualni = glompyAktualni * nasobitel * koeficientZnacky;
                 zemekouleAktualni = zemekouleAktualni * nasobitel * koeficientZnacky;
                 geldolfyAktualni = geldolfyAktualni * nasobitel * koeficientZnacky;
-
-                // Zaokrouhlení na maximálně 6 desetinných míst
-                palceAktualni = Math.round(palceAktualni * 1e6) / 1e6;
-                penisyAktualni = Math.round(penisyAktualni * 1e6) / 1e6;
-                schodyAktualni = Math.round(schodyAktualni * 1e6) / 1e6;
-                sloniAktualni = Math.round(sloniAktualni * 1e6) / 1e6;
-                fabieAktualni = Math.round(fabieAktualni * 1e6) / 1e6;
-                danAktualni = Math.round(danAktualni * 1e6) / 1e6;
-                stadionyAktualni = Math.round(stadionyAktualni * 1e6) / 1e6;
-                glompyAktualni = Math.round(glompyAktualni * 1e6) / 1e6;
-                zemekouleAktualni = Math.round(zemekouleAktualni * 1e6) / 1e6;
-                geldolfyAktualni = Math.round(geldolfyAktualni * 1e6) / 1e6;
+                bazenyAktualni = bazenyAktualni * nasobitel * koeficientZnacky;
+                vaclavakyAktualni = vaclavakyAktualni * nasobitel * koeficientZnacky;
 
                 // a nastavím jako text do polí
-                if (palceAktualni < 0.001) {
-                    palceEditText.setText("0.0");
-                } else {
-                    palceEditText.setText(String.valueOf(palceAktualni));
-                }
-                if (penisyAktualni < 0.001) {
-                    penisyEditText.setText("0.0");
-                } else {
-                    penisyEditText.setText(String.valueOf(penisyAktualni));
-                }
-                if (schodyAktualni < 0.001) {
-                    schodyEditText.setText("0.0");
-                } else {
-                    schodyEditText.setText(String.valueOf(schodyAktualni));
-                }
-                if (sloniAktualni < 0.001) {
-                    sloniEditText.setText("0.0");
-                } else {
-                    sloniEditText.setText(String.valueOf(sloniAktualni));
-                }
-                if (fabieAktualni < 0.001) {
-                    fabieEditText.setText("0.0");
-                } else {
-                    fabieEditText.setText(String.valueOf(fabieAktualni));
-                }
-                if (danAktualni < 0.001) {
-                    danEditText.setText("0.0");
-                } else {
-                    danEditText.setText(String.valueOf(danAktualni));
-                }
-                if (stadionyAktualni < 0.001) {
-                    stadionyEditText.setText("0.0");
-                } else {
-                    stadionyEditText.setText(String.valueOf(stadionyAktualni));
-                }
-                if (glompyAktualni < 0.001) {
-                    glompyEditText.setText("0.0");
-                } else {
-                    glompyEditText.setText(String.valueOf(glompyAktualni));
-                }
-                if (zemekouleAktualni < 0.001) {
-                    zemekouleEditText.setText("0.0");
-                } else {
-                    zemekouleEditText.setText(String.valueOf(zemekouleAktualni));
-                }
-                if (geldolfyAktualni < 0.001) {
-                    geldolfyEditText.setText("0.0");
-                } else {
-                    geldolfyEditText.setText(String.valueOf(geldolfyAktualni));
-                }
+                palceEditText.setText(Cisla.formatuj(palceAktualni));
+                penisyEditText.setText(Cisla.formatuj(penisyAktualni));
+                schodyEditText.setText(Cisla.formatuj(schodyAktualni));
+                sloniEditText.setText(Cisla.formatuj(sloniAktualni));
+                fabieEditText.setText(Cisla.formatuj(fabieAktualni));
+                danEditText.setText(Cisla.formatuj(danAktualni));
+                stadionyEditText.setText(Cisla.formatuj(stadionyAktualni));
+                glompyEditText.setText(Cisla.formatuj(glompyAktualni));
+                zemekouleEditText.setText(Cisla.formatuj(zemekouleAktualni));
+                geldolfyEditText.setText(Cisla.formatuj(geldolfyAktualni));
+                bazenyEditText.setText(Cisla.formatuj(bazenyAktualni));
+                vaclavakyEditText.setText(Cisla.formatuj(vaclavakyAktualni));
 
                 // nastavím novou aktuální značku
                 aktualniZnacka = VzdalenostEnum.fromString((String) jednotkySpinner.getSelectedItem());
@@ -322,6 +277,10 @@ public class VzdalenostFragment extends Fragment {
                     zemekouleEditText.addTextChangedListener(textWatcher);
                 } else if (geldolfyEditText.isFocused()) {
                     geldolfyEditText.addTextChangedListener(textWatcher);
+                } else if (bazenyEditText.isFocused()) {
+                    bazenyEditText.addTextChangedListener(textWatcher);
+                } else if (vaclavakyEditText.isFocused()) {
+                    vaclavakyEditText.addTextChangedListener(textWatcher);
                 }
             }
 
@@ -351,13 +310,7 @@ public class VzdalenostFragment extends Fragment {
     }
 
     private void pocitejVzdalenost(Editable objemEditable) {
-        String vzdalenostString = objemEditable.toString();
-
-        if (vzdalenostString.isEmpty()) {
-            vzdalenostString = "0";
-        }
-
-        vzdalenostAktualni = Double.parseDouble(vzdalenostString);
+        vzdalenostAktualni = Cisla.parsuj(objemEditable);
 
         // výpočet podle metrů
         palceAktualni = vzdalenostAktualni / 0.0254 * koeficientZnacky;
@@ -370,80 +323,26 @@ public class VzdalenostFragment extends Fragment {
         glompyAktualni = vzdalenostAktualni / 1201120.1 * koeficientZnacky;
         zemekouleAktualni = vzdalenostAktualni / 40075000 * koeficientZnacky;
         geldolfyAktualni = vzdalenostAktualni / (1201120.1 * 1000000) * koeficientZnacky;
-
-        // Zaokrouhlení na maximálně 6 desetinných míst
-        palceAktualni = Math.round(palceAktualni * 1e6) / 1e6;
-        penisyAktualni = Math.round(penisyAktualni * 1e6) / 1e6;
-        schodyAktualni = Math.round(schodyAktualni * 1e6) / 1e6;
-        sloniAktualni = Math.round(sloniAktualni * 1e6) / 1e6;
-        fabieAktualni = Math.round(fabieAktualni * 1e6) / 1e6;
-        danAktualni = Math.round(danAktualni * 1e6) / 1e6;
-        stadionyAktualni = Math.round(stadionyAktualni * 1e6) / 1e6;
-        glompyAktualni = Math.round(glompyAktualni * 1e6) / 1e6;
-        zemekouleAktualni = Math.round(zemekouleAktualni * 1e6) / 1e6;
-        geldolfyAktualni = Math.round(geldolfyAktualni * 1e6) / 1e6;
+        bazenyAktualni = vzdalenostAktualni / 50 * koeficientZnacky;
+        vaclavakyAktualni = vzdalenostAktualni / 750 * koeficientZnacky;
 
         // a nastavím jako text do polí
-        if (palceAktualni < 0.001) {
-            palceEditText.setText("0.0");
-        } else {
-            palceEditText.setText(String.valueOf(palceAktualni));
-        }
-        if (penisyAktualni < 0.001) {
-            penisyEditText.setText("0.0");
-        } else {
-            penisyEditText.setText(String.valueOf(penisyAktualni));
-        }
-        if (schodyAktualni < 0.001) {
-            schodyEditText.setText("0.0");
-        } else {
-            schodyEditText.setText(String.valueOf(schodyAktualni));
-        }
-        if (sloniAktualni < 0.001) {
-            sloniEditText.setText("0.0");
-        } else {
-            sloniEditText.setText(String.valueOf(sloniAktualni));
-        }
-        if (fabieAktualni < 0.001) {
-            fabieEditText.setText("0.0");
-        } else {
-            fabieEditText.setText(String.valueOf(fabieAktualni));
-        }
-        if (danAktualni < 0.001) {
-            danEditText.setText("0.0");
-        } else {
-            danEditText.setText(String.valueOf(danAktualni));
-        }
-        if (stadionyAktualni < 0.001) {
-            stadionyEditText.setText("0.0");
-        } else {
-            stadionyEditText.setText(String.valueOf(stadionyAktualni));
-        }
-        if (glompyAktualni < 0.001) {
-            glompyEditText.setText("0.0");
-        } else {
-            glompyEditText.setText(String.valueOf(glompyAktualni));
-        }
-        if (zemekouleAktualni < 0.001) {
-            zemekouleEditText.setText("0.0");
-        } else {
-            zemekouleEditText.setText(String.valueOf(zemekouleAktualni));
-        }
-        if (geldolfyAktualni < 0.001) {
-            geldolfyEditText.setText("0.0");
-        } else {
-            geldolfyEditText.setText(String.valueOf(geldolfyAktualni));
-        }
+        palceEditText.setText(Cisla.formatuj(palceAktualni));
+        penisyEditText.setText(Cisla.formatuj(penisyAktualni));
+        schodyEditText.setText(Cisla.formatuj(schodyAktualni));
+        sloniEditText.setText(Cisla.formatuj(sloniAktualni));
+        fabieEditText.setText(Cisla.formatuj(fabieAktualni));
+        danEditText.setText(Cisla.formatuj(danAktualni));
+        stadionyEditText.setText(Cisla.formatuj(stadionyAktualni));
+        glompyEditText.setText(Cisla.formatuj(glompyAktualni));
+        zemekouleEditText.setText(Cisla.formatuj(zemekouleAktualni));
+        geldolfyEditText.setText(Cisla.formatuj(geldolfyAktualni));
+        bazenyEditText.setText(Cisla.formatuj(bazenyAktualni));
+        vaclavakyEditText.setText(Cisla.formatuj(vaclavakyAktualni));
     }
 
     private void pocitejPalce(Editable objemEditable) {
-        String palceString = objemEditable.toString();
-
-        if (palceString.isEmpty()) {
-            palceString = "0";
-        }
-
-        palceAktualni = Double.parseDouble(palceString);
+        palceAktualni = Cisla.parsuj(objemEditable);
 
         // výpočet podle metrů
         vzdalenostAktualni = palceAktualni * 0.0254 / koeficientZnacky;
@@ -456,80 +355,26 @@ public class VzdalenostFragment extends Fragment {
         glompyAktualni = vzdalenostAktualni / 1201120.1 * koeficientZnacky;
         zemekouleAktualni = vzdalenostAktualni / 40075000 * koeficientZnacky;
         geldolfyAktualni = vzdalenostAktualni / (1201120.1 * 1000000) * koeficientZnacky;
-
-        // Zaokrouhlení na maximálně 6 desetinných míst
-        vzdalenostAktualni = Math.round(vzdalenostAktualni * 1e6) / 1e6;
-        penisyAktualni = Math.round(penisyAktualni * 1e6) / 1e6;
-        schodyAktualni = Math.round(schodyAktualni * 1e6) / 1e6;
-        sloniAktualni = Math.round(sloniAktualni * 1e6) / 1e6;
-        fabieAktualni = Math.round(fabieAktualni * 1e6) / 1e6;
-        danAktualni = Math.round(danAktualni * 1e6) / 1e6;
-        stadionyAktualni = Math.round(stadionyAktualni * 1e6) / 1e6;
-        glompyAktualni = Math.round(glompyAktualni * 1e6) / 1e6;
-        zemekouleAktualni = Math.round(zemekouleAktualni * 1e6) / 1e6;
-        geldolfyAktualni = Math.round(geldolfyAktualni * 1e6) / 1e6;
+        bazenyAktualni = vzdalenostAktualni / 50 * koeficientZnacky;
+        vaclavakyAktualni = vzdalenostAktualni / 750 * koeficientZnacky;
 
         // a nastavím jako text do polí
-        if (vzdalenostAktualni < 0.001) {
-            vzdalenostEditText.setText("0.0");
-        } else {
-            vzdalenostEditText.setText(String.valueOf(vzdalenostAktualni));
-        }
-        if (penisyAktualni < 0.001) {
-            penisyEditText.setText("0.0");
-        } else {
-            penisyEditText.setText(String.valueOf(penisyAktualni));
-        }
-        if (schodyAktualni < 0.001) {
-            schodyEditText.setText("0.0");
-        } else {
-            schodyEditText.setText(String.valueOf(schodyAktualni));
-        }
-        if (sloniAktualni < 0.001) {
-            sloniEditText.setText("0.0");
-        } else {
-            sloniEditText.setText(String.valueOf(sloniAktualni));
-        }
-        if (fabieAktualni < 0.001) {
-            fabieEditText.setText("0.0");
-        } else {
-            fabieEditText.setText(String.valueOf(fabieAktualni));
-        }
-        if (danAktualni < 0.001) {
-            danEditText.setText("0.0");
-        } else {
-            danEditText.setText(String.valueOf(danAktualni));
-        }
-        if (stadionyAktualni < 0.001) {
-            stadionyEditText.setText("0.0");
-        } else {
-            stadionyEditText.setText(String.valueOf(stadionyAktualni));
-        }
-        if (glompyAktualni < 0.001) {
-            glompyEditText.setText("0.0");
-        } else {
-            glompyEditText.setText(String.valueOf(glompyAktualni));
-        }
-        if (zemekouleAktualni < 0.001) {
-            zemekouleEditText.setText("0.0");
-        } else {
-            zemekouleEditText.setText(String.valueOf(zemekouleAktualni));
-        }
-        if (geldolfyAktualni < 0.001) {
-            geldolfyEditText.setText("0.0");
-        } else {
-            geldolfyEditText.setText(String.valueOf(geldolfyAktualni));
-        }
+        vzdalenostEditText.setText(Cisla.formatuj(vzdalenostAktualni));
+        penisyEditText.setText(Cisla.formatuj(penisyAktualni));
+        schodyEditText.setText(Cisla.formatuj(schodyAktualni));
+        sloniEditText.setText(Cisla.formatuj(sloniAktualni));
+        fabieEditText.setText(Cisla.formatuj(fabieAktualni));
+        danEditText.setText(Cisla.formatuj(danAktualni));
+        stadionyEditText.setText(Cisla.formatuj(stadionyAktualni));
+        glompyEditText.setText(Cisla.formatuj(glompyAktualni));
+        zemekouleEditText.setText(Cisla.formatuj(zemekouleAktualni));
+        geldolfyEditText.setText(Cisla.formatuj(geldolfyAktualni));
+        bazenyEditText.setText(Cisla.formatuj(bazenyAktualni));
+        vaclavakyEditText.setText(Cisla.formatuj(vaclavakyAktualni));
     }
 
     private void pocitejPenisy(Editable objemEditable) {
-        String penisString = objemEditable.toString();
-
-        if (penisString.isEmpty()) {
-            penisString = "0";
-        }
-
-        penisyAktualni = Double.parseDouble(penisString);
+        penisyAktualni = Cisla.parsuj(objemEditable);
 
         // výpočet podle metrů
         vzdalenostAktualni = penisyAktualni * 0.1312 / koeficientZnacky;
@@ -542,80 +387,26 @@ public class VzdalenostFragment extends Fragment {
         glompyAktualni = vzdalenostAktualni / 1201120.1 * koeficientZnacky;
         zemekouleAktualni = vzdalenostAktualni / 40075000 * koeficientZnacky;
         geldolfyAktualni = vzdalenostAktualni / (1201120.1 * 1000000) * koeficientZnacky;
-
-        // Zaokrouhlení na maximálně 6 desetinných míst
-        palceAktualni = Math.round(palceAktualni * 1e6) / 1e6;
-        vzdalenostAktualni = Math.round(vzdalenostAktualni * 1e6) / 1e6;
-        schodyAktualni = Math.round(schodyAktualni * 1e6) / 1e6;
-        sloniAktualni = Math.round(sloniAktualni * 1e6) / 1e6;
-        fabieAktualni = Math.round(fabieAktualni * 1e6) / 1e6;
-        danAktualni = Math.round(danAktualni * 1e6) / 1e6;
-        stadionyAktualni = Math.round(stadionyAktualni * 1e6) / 1e6;
-        glompyAktualni = Math.round(glompyAktualni * 1e6) / 1e6;
-        zemekouleAktualni = Math.round(zemekouleAktualni * 1e6) / 1e6;
-        geldolfyAktualni = Math.round(geldolfyAktualni * 1e6) / 1e6;
+        bazenyAktualni = vzdalenostAktualni / 50 * koeficientZnacky;
+        vaclavakyAktualni = vzdalenostAktualni / 750 * koeficientZnacky;
 
         // a nastavím jako text do polí
-        if (palceAktualni < 0.001) {
-            palceEditText.setText("0.0");
-        } else {
-            palceEditText.setText(String.valueOf(palceAktualni));
-        }
-        if (penisyAktualni < 0.001) {
-            penisyEditText.setText("0.0");
-        } else {
-            penisyEditText.setText(String.valueOf(penisyAktualni));
-        }
-        if (schodyAktualni < 0.001) {
-            schodyEditText.setText("0.0");
-        } else {
-            schodyEditText.setText(String.valueOf(schodyAktualni));
-        }
-        if (sloniAktualni < 0.001) {
-            sloniEditText.setText("0.0");
-        } else {
-            sloniEditText.setText(String.valueOf(sloniAktualni));
-        }
-        if (fabieAktualni < 0.001) {
-            fabieEditText.setText("0.0");
-        } else {
-            fabieEditText.setText(String.valueOf(fabieAktualni));
-        }
-        if (danAktualni < 0.001) {
-            danEditText.setText("0.0");
-        } else {
-            danEditText.setText(String.valueOf(danAktualni));
-        }
-        if (stadionyAktualni < 0.001) {
-            stadionyEditText.setText("0.0");
-        } else {
-            stadionyEditText.setText(String.valueOf(stadionyAktualni));
-        }
-        if (glompyAktualni < 0.001) {
-            glompyEditText.setText("0.0");
-        } else {
-            glompyEditText.setText(String.valueOf(glompyAktualni));
-        }
-        if (zemekouleAktualni < 0.001) {
-            zemekouleEditText.setText("0.0");
-        } else {
-            zemekouleEditText.setText(String.valueOf(zemekouleAktualni));
-        }
-        if (geldolfyAktualni < 0.001) {
-            geldolfyEditText.setText("0.0");
-        } else {
-            geldolfyEditText.setText(String.valueOf(geldolfyAktualni));
-        }
+        palceEditText.setText(Cisla.formatuj(palceAktualni));
+        vzdalenostEditText.setText(Cisla.formatuj(vzdalenostAktualni));
+        schodyEditText.setText(Cisla.formatuj(schodyAktualni));
+        sloniEditText.setText(Cisla.formatuj(sloniAktualni));
+        fabieEditText.setText(Cisla.formatuj(fabieAktualni));
+        danEditText.setText(Cisla.formatuj(danAktualni));
+        stadionyEditText.setText(Cisla.formatuj(stadionyAktualni));
+        glompyEditText.setText(Cisla.formatuj(glompyAktualni));
+        zemekouleEditText.setText(Cisla.formatuj(zemekouleAktualni));
+        geldolfyEditText.setText(Cisla.formatuj(geldolfyAktualni));
+        bazenyEditText.setText(Cisla.formatuj(bazenyAktualni));
+        vaclavakyEditText.setText(Cisla.formatuj(vaclavakyAktualni));
     }
 
     private void pocitejSchody(Editable objemEditable) {
-        String schodString = objemEditable.toString();
-
-        if (schodString.isEmpty()) {
-            schodString = "0";
-        }
-
-        schodyAktualni = Double.parseDouble(schodString);
+        schodyAktualni = Cisla.parsuj(objemEditable);
 
         // výpočet podle metrů
         vzdalenostAktualni = schodyAktualni * 0.160036 / koeficientZnacky;
@@ -628,80 +419,26 @@ public class VzdalenostFragment extends Fragment {
         glompyAktualni = vzdalenostAktualni / 1201120.1 * koeficientZnacky;
         zemekouleAktualni = vzdalenostAktualni / 40075000 * koeficientZnacky;
         geldolfyAktualni = vzdalenostAktualni / (1201120.1 * 1000000) * koeficientZnacky;
-
-        // Zaokrouhlení na maximálně 6 desetinných míst
-        palceAktualni = Math.round(palceAktualni * 1e6) / 1e6;
-        penisyAktualni = Math.round(penisyAktualni * 1e6) / 1e6;
-        vzdalenostAktualni = Math.round(vzdalenostAktualni * 1e6) / 1e6;
-        sloniAktualni = Math.round(sloniAktualni * 1e6) / 1e6;
-        fabieAktualni = Math.round(fabieAktualni * 1e6) / 1e6;
-        danAktualni = Math.round(danAktualni * 1e6) / 1e6;
-        stadionyAktualni = Math.round(stadionyAktualni * 1e6) / 1e6;
-        glompyAktualni = Math.round(glompyAktualni * 1e6) / 1e6;
-        zemekouleAktualni = Math.round(zemekouleAktualni * 1e6) / 1e6;
-        geldolfyAktualni = Math.round(geldolfyAktualni * 1e6) / 1e6;
+        bazenyAktualni = vzdalenostAktualni / 50 * koeficientZnacky;
+        vaclavakyAktualni = vzdalenostAktualni / 750 * koeficientZnacky;
 
         // a nastavím jako text do polí
-        if (palceAktualni < 0.001) {
-            palceEditText.setText("0.0");
-        } else {
-            palceEditText.setText(String.valueOf(palceAktualni));
-        }
-        if (penisyAktualni < 0.001) {
-            penisyEditText.setText("0.0");
-        } else {
-            penisyEditText.setText(String.valueOf(penisyAktualni));
-        }
-        if (vzdalenostAktualni < 0.001) {
-            vzdalenostEditText.setText("0.0");
-        } else {
-            vzdalenostEditText.setText(String.valueOf(vzdalenostAktualni));
-        }
-        if (sloniAktualni < 0.001) {
-            sloniEditText.setText("0.0");
-        } else {
-            sloniEditText.setText(String.valueOf(sloniAktualni));
-        }
-        if (fabieAktualni < 0.001) {
-            fabieEditText.setText("0.0");
-        } else {
-            fabieEditText.setText(String.valueOf(fabieAktualni));
-        }
-        if (danAktualni < 0.001) {
-            danEditText.setText("0.0");
-        } else {
-            danEditText.setText(String.valueOf(danAktualni));
-        }
-        if (stadionyAktualni < 0.001) {
-            stadionyEditText.setText("0.0");
-        } else {
-            stadionyEditText.setText(String.valueOf(stadionyAktualni));
-        }
-        if (glompyAktualni < 0.001) {
-            glompyEditText.setText("0.0");
-        } else {
-            glompyEditText.setText(String.valueOf(glompyAktualni));
-        }
-        if (zemekouleAktualni < 0.001) {
-            zemekouleEditText.setText("0.0");
-        } else {
-            zemekouleEditText.setText(String.valueOf(zemekouleAktualni));
-        }
-        if (geldolfyAktualni < 0.001) {
-            geldolfyEditText.setText("0.0");
-        } else {
-            geldolfyEditText.setText(String.valueOf(geldolfyAktualni));
-        }
+        palceEditText.setText(Cisla.formatuj(palceAktualni));
+        penisyEditText.setText(Cisla.formatuj(penisyAktualni));
+        vzdalenostEditText.setText(Cisla.formatuj(vzdalenostAktualni));
+        sloniEditText.setText(Cisla.formatuj(sloniAktualni));
+        fabieEditText.setText(Cisla.formatuj(fabieAktualni));
+        danEditText.setText(Cisla.formatuj(danAktualni));
+        stadionyEditText.setText(Cisla.formatuj(stadionyAktualni));
+        glompyEditText.setText(Cisla.formatuj(glompyAktualni));
+        zemekouleEditText.setText(Cisla.formatuj(zemekouleAktualni));
+        geldolfyEditText.setText(Cisla.formatuj(geldolfyAktualni));
+        bazenyEditText.setText(Cisla.formatuj(bazenyAktualni));
+        vaclavakyEditText.setText(Cisla.formatuj(vaclavakyAktualni));
     }
 
     private void pocitejSlony(Editable objemEditable) {
-        String sloniString = objemEditable.toString();
-
-        if (sloniString.isEmpty()) {
-            sloniString = "0";
-        }
-
-        sloniAktualni = Double.parseDouble(sloniString);
+        sloniAktualni = Cisla.parsuj(objemEditable);
 
         // výpočet podle metrů
         vzdalenostAktualni = sloniAktualni * 3.4909 / koeficientZnacky;
@@ -714,80 +451,26 @@ public class VzdalenostFragment extends Fragment {
         glompyAktualni = vzdalenostAktualni / 1201120.1 * koeficientZnacky;
         zemekouleAktualni = vzdalenostAktualni / 40075000 * koeficientZnacky;
         geldolfyAktualni = vzdalenostAktualni / (1201120.1 * 1000000) * koeficientZnacky;
-
-        // Zaokrouhlení na maximálně 6 desetinných míst
-        palceAktualni = Math.round(palceAktualni * 1e6) / 1e6;
-        penisyAktualni = Math.round(penisyAktualni * 1e6) / 1e6;
-        schodyAktualni = Math.round(schodyAktualni * 1e6) / 1e6;
-        vzdalenostAktualni = Math.round(vzdalenostAktualni * 1e6) / 1e6;
-        fabieAktualni = Math.round(fabieAktualni * 1e6) / 1e6;
-        danAktualni = Math.round(danAktualni * 1e6) / 1e6;
-        stadionyAktualni = Math.round(stadionyAktualni * 1e6) / 1e6;
-        glompyAktualni = Math.round(glompyAktualni * 1e6) / 1e6;
-        zemekouleAktualni = Math.round(zemekouleAktualni * 1e6) / 1e6;
-        geldolfyAktualni = Math.round(geldolfyAktualni * 1e6) / 1e6;
+        bazenyAktualni = vzdalenostAktualni / 50 * koeficientZnacky;
+        vaclavakyAktualni = vzdalenostAktualni / 750 * koeficientZnacky;
 
         // a nastavím jako text do polí
-        if (palceAktualni < 0.001) {
-            palceEditText.setText("0.0");
-        } else {
-            palceEditText.setText(String.valueOf(palceAktualni));
-        }
-        if (penisyAktualni < 0.001) {
-            penisyEditText.setText("0.0");
-        } else {
-            penisyEditText.setText(String.valueOf(penisyAktualni));
-        }
-        if (schodyAktualni < 0.001) {
-            schodyEditText.setText("0.0");
-        } else {
-            schodyEditText.setText(String.valueOf(schodyAktualni));
-        }
-        if (vzdalenostAktualni < 0.001) {
-            vzdalenostEditText.setText("0.0");
-        } else {
-            vzdalenostEditText.setText(String.valueOf(vzdalenostAktualni));
-        }
-        if (fabieAktualni < 0.001) {
-            fabieEditText.setText("0.0");
-        } else {
-            fabieEditText.setText(String.valueOf(fabieAktualni));
-        }
-        if (danAktualni < 0.001) {
-            danEditText.setText("0.0");
-        } else {
-            danEditText.setText(String.valueOf(danAktualni));
-        }
-        if (stadionyAktualni < 0.001) {
-            stadionyEditText.setText("0.0");
-        } else {
-            stadionyEditText.setText(String.valueOf(stadionyAktualni));
-        }
-        if (glompyAktualni < 0.001) {
-            glompyEditText.setText("0.0");
-        } else {
-            glompyEditText.setText(String.valueOf(glompyAktualni));
-        }
-        if (zemekouleAktualni < 0.001) {
-            zemekouleEditText.setText("0.0");
-        } else {
-            zemekouleEditText.setText(String.valueOf(zemekouleAktualni));
-        }
-        if (geldolfyAktualni < 0.001) {
-            geldolfyEditText.setText("0.0");
-        } else {
-            geldolfyEditText.setText(String.valueOf(geldolfyAktualni));
-        }
+        palceEditText.setText(Cisla.formatuj(palceAktualni));
+        penisyEditText.setText(Cisla.formatuj(penisyAktualni));
+        schodyEditText.setText(Cisla.formatuj(schodyAktualni));
+        vzdalenostEditText.setText(Cisla.formatuj(vzdalenostAktualni));
+        fabieEditText.setText(Cisla.formatuj(fabieAktualni));
+        danEditText.setText(Cisla.formatuj(danAktualni));
+        stadionyEditText.setText(Cisla.formatuj(stadionyAktualni));
+        glompyEditText.setText(Cisla.formatuj(glompyAktualni));
+        zemekouleEditText.setText(Cisla.formatuj(zemekouleAktualni));
+        geldolfyEditText.setText(Cisla.formatuj(geldolfyAktualni));
+        bazenyEditText.setText(Cisla.formatuj(bazenyAktualni));
+        vaclavakyEditText.setText(Cisla.formatuj(vaclavakyAktualni));
     }
 
     private void pocitejFabie(Editable objemEditable) {
-        String fabieString = objemEditable.toString();
-
-        if (fabieString.isEmpty()) {
-            fabieString = "0";
-        }
-
-        fabieAktualni = Double.parseDouble(fabieString);
+        fabieAktualni = Cisla.parsuj(objemEditable);
 
         // výpočet podle metrů
         vzdalenostAktualni = fabieAktualni * 3.96 / koeficientZnacky;
@@ -800,80 +483,26 @@ public class VzdalenostFragment extends Fragment {
         glompyAktualni = vzdalenostAktualni / 1201120.1 * koeficientZnacky;
         zemekouleAktualni = vzdalenostAktualni / 40075000 * koeficientZnacky;
         geldolfyAktualni = vzdalenostAktualni / (1201120.1 * 1000000) * koeficientZnacky;
-
-        // Zaokrouhlení na maximálně 6 desetinných míst
-        palceAktualni = Math.round(palceAktualni * 1e6) / 1e6;
-        penisyAktualni = Math.round(penisyAktualni * 1e6) / 1e6;
-        schodyAktualni = Math.round(schodyAktualni * 1e6) / 1e6;
-        sloniAktualni = Math.round(sloniAktualni * 1e6) / 1e6;
-        vzdalenostAktualni = Math.round(vzdalenostAktualni * 1e6) / 1e6;
-        danAktualni = Math.round(danAktualni * 1e6) / 1e6;
-        stadionyAktualni = Math.round(stadionyAktualni * 1e6) / 1e6;
-        glompyAktualni = Math.round(glompyAktualni * 1e6) / 1e6;
-        zemekouleAktualni = Math.round(zemekouleAktualni * 1e6) / 1e6;
-        geldolfyAktualni = Math.round(geldolfyAktualni * 1e6) / 1e6;
+        bazenyAktualni = vzdalenostAktualni / 50 * koeficientZnacky;
+        vaclavakyAktualni = vzdalenostAktualni / 750 * koeficientZnacky;
 
         // a nastavím jako text do polí
-        if (palceAktualni < 0.001) {
-            palceEditText.setText("0.0");
-        } else {
-            palceEditText.setText(String.valueOf(palceAktualni));
-        }
-        if (penisyAktualni < 0.001) {
-            penisyEditText.setText("0.0");
-        } else {
-            penisyEditText.setText(String.valueOf(penisyAktualni));
-        }
-        if (schodyAktualni < 0.001) {
-            schodyEditText.setText("0.0");
-        } else {
-            schodyEditText.setText(String.valueOf(schodyAktualni));
-        }
-        if (sloniAktualni < 0.001) {
-            sloniEditText.setText("0.0");
-        } else {
-            sloniEditText.setText(String.valueOf(sloniAktualni));
-        }
-        if (vzdalenostAktualni < 0.001) {
-            vzdalenostEditText.setText("0.0");
-        } else {
-            vzdalenostEditText.setText(String.valueOf(vzdalenostAktualni));
-        }
-        if (danAktualni < 0.001) {
-            danEditText.setText("0.0");
-        } else {
-            danEditText.setText(String.valueOf(danAktualni));
-        }
-        if (stadionyAktualni < 0.001) {
-            stadionyEditText.setText("0.0");
-        } else {
-            stadionyEditText.setText(String.valueOf(stadionyAktualni));
-        }
-        if (glompyAktualni < 0.001) {
-            glompyEditText.setText("0.0");
-        } else {
-            glompyEditText.setText(String.valueOf(glompyAktualni));
-        }
-        if (zemekouleAktualni < 0.001) {
-            zemekouleEditText.setText("0.0");
-        } else {
-            zemekouleEditText.setText(String.valueOf(zemekouleAktualni));
-        }
-        if (geldolfyAktualni < 0.001) {
-            geldolfyEditText.setText("0.0");
-        } else {
-            geldolfyEditText.setText(String.valueOf(geldolfyAktualni));
-        }
+        palceEditText.setText(Cisla.formatuj(palceAktualni));
+        penisyEditText.setText(Cisla.formatuj(penisyAktualni));
+        schodyEditText.setText(Cisla.formatuj(schodyAktualni));
+        sloniEditText.setText(Cisla.formatuj(sloniAktualni));
+        vzdalenostEditText.setText(Cisla.formatuj(vzdalenostAktualni));
+        danEditText.setText(Cisla.formatuj(danAktualni));
+        stadionyEditText.setText(Cisla.formatuj(stadionyAktualni));
+        glompyEditText.setText(Cisla.formatuj(glompyAktualni));
+        zemekouleEditText.setText(Cisla.formatuj(zemekouleAktualni));
+        geldolfyEditText.setText(Cisla.formatuj(geldolfyAktualni));
+        bazenyEditText.setText(Cisla.formatuj(bazenyAktualni));
+        vaclavakyEditText.setText(Cisla.formatuj(vaclavakyAktualni));
     }
 
     private void pocitejDan(Editable objemEditable) {
-        String danString = objemEditable.toString();
-
-        if (danString.isEmpty()) {
-            danString = "0";
-        }
-
-        danAktualni = Double.parseDouble(danString);
+        danAktualni = Cisla.parsuj(objemEditable);
 
         // výpočet podle litrů
         vzdalenostAktualni = danAktualni * 19.684 / koeficientZnacky;
@@ -886,80 +515,26 @@ public class VzdalenostFragment extends Fragment {
         glompyAktualni = vzdalenostAktualni / 1201120.1 * koeficientZnacky;
         zemekouleAktualni = vzdalenostAktualni / 40075000 * koeficientZnacky;
         geldolfyAktualni = vzdalenostAktualni / (1201120.1 * 1000000) * koeficientZnacky;
-
-        // Zaokrouhlení na maximálně 6 desetinných míst
-        palceAktualni = Math.round(palceAktualni * 1e6) / 1e6;
-        penisyAktualni = Math.round(penisyAktualni * 1e6) / 1e6;
-        schodyAktualni = Math.round(schodyAktualni * 1e6) / 1e6;
-        sloniAktualni = Math.round(sloniAktualni * 1e6) / 1e6;
-        fabieAktualni = Math.round(fabieAktualni * 1e6) / 1e6;
-        vzdalenostAktualni = Math.round(vzdalenostAktualni * 1e6) / 1e6;
-        stadionyAktualni = Math.round(stadionyAktualni * 1e6) / 1e6;
-        glompyAktualni = Math.round(glompyAktualni * 1e6) / 1e6;
-        zemekouleAktualni = Math.round(zemekouleAktualni * 1e6) / 1e6;
-        geldolfyAktualni = Math.round(geldolfyAktualni * 1e6) / 1e6;
+        bazenyAktualni = vzdalenostAktualni / 50 * koeficientZnacky;
+        vaclavakyAktualni = vzdalenostAktualni / 750 * koeficientZnacky;
 
         // a nastavím jako text do polí
-        if (palceAktualni < 0.001) {
-            palceEditText.setText("0.0");
-        } else {
-            palceEditText.setText(String.valueOf(palceAktualni));
-        }
-        if (penisyAktualni < 0.001) {
-            penisyEditText.setText("0.0");
-        } else {
-            penisyEditText.setText(String.valueOf(penisyAktualni));
-        }
-        if (schodyAktualni < 0.001) {
-            schodyEditText.setText("0.0");
-        } else {
-            schodyEditText.setText(String.valueOf(schodyAktualni));
-        }
-        if (sloniAktualni < 0.001) {
-            sloniEditText.setText("0.0");
-        } else {
-            sloniEditText.setText(String.valueOf(sloniAktualni));
-        }
-        if (fabieAktualni < 0.001) {
-            fabieEditText.setText("0.0");
-        } else {
-            fabieEditText.setText(String.valueOf(fabieAktualni));
-        }
-        if (vzdalenostAktualni < 0.001) {
-            vzdalenostEditText.setText("0.0");
-        } else {
-            vzdalenostEditText.setText(String.valueOf(vzdalenostAktualni));
-        }
-        if (stadionyAktualni < 0.001) {
-            stadionyEditText.setText("0.0");
-        } else {
-            stadionyEditText.setText(String.valueOf(stadionyAktualni));
-        }
-        if (glompyAktualni < 0.001) {
-            glompyEditText.setText("0.0");
-        } else {
-            glompyEditText.setText(String.valueOf(glompyAktualni));
-        }
-        if (zemekouleAktualni < 0.001) {
-            zemekouleEditText.setText("0.0");
-        } else {
-            zemekouleEditText.setText(String.valueOf(zemekouleAktualni));
-        }
-        if (geldolfyAktualni < 0.001) {
-            geldolfyEditText.setText("0.0");
-        } else {
-            geldolfyEditText.setText(String.valueOf(geldolfyAktualni));
-        }
+        palceEditText.setText(Cisla.formatuj(palceAktualni));
+        penisyEditText.setText(Cisla.formatuj(penisyAktualni));
+        schodyEditText.setText(Cisla.formatuj(schodyAktualni));
+        sloniEditText.setText(Cisla.formatuj(sloniAktualni));
+        fabieEditText.setText(Cisla.formatuj(fabieAktualni));
+        vzdalenostEditText.setText(Cisla.formatuj(vzdalenostAktualni));
+        stadionyEditText.setText(Cisla.formatuj(stadionyAktualni));
+        glompyEditText.setText(Cisla.formatuj(glompyAktualni));
+        zemekouleEditText.setText(Cisla.formatuj(zemekouleAktualni));
+        geldolfyEditText.setText(Cisla.formatuj(geldolfyAktualni));
+        bazenyEditText.setText(Cisla.formatuj(bazenyAktualni));
+        vaclavakyEditText.setText(Cisla.formatuj(vaclavakyAktualni));
     }
 
     private void pocitejStadiony(Editable objemEditable) {
-        String stadionString = objemEditable.toString();
-
-        if (stadionString.isEmpty()) {
-            stadionString = "0";
-        }
-
-        stadionyAktualni = Double.parseDouble(stadionString);
+        stadionyAktualni = Cisla.parsuj(objemEditable);
 
         // výpočet podle litrů
         vzdalenostAktualni = stadionyAktualni * 101.498 / koeficientZnacky;
@@ -972,80 +547,26 @@ public class VzdalenostFragment extends Fragment {
         glompyAktualni = vzdalenostAktualni / 1201120.1 * koeficientZnacky;
         zemekouleAktualni = vzdalenostAktualni / 40075000 * koeficientZnacky;
         geldolfyAktualni = vzdalenostAktualni / (1201120.1 * 1000000) * koeficientZnacky;
-
-        // Zaokrouhlení na maximálně 6 desetinných míst
-        palceAktualni = Math.round(palceAktualni * 1e6) / 1e6;
-        penisyAktualni = Math.round(penisyAktualni * 1e6) / 1e6;
-        schodyAktualni = Math.round(schodyAktualni * 1e6) / 1e6;
-        sloniAktualni = Math.round(sloniAktualni * 1e6) / 1e6;
-        fabieAktualni = Math.round(fabieAktualni * 1e6) / 1e6;
-        danAktualni = Math.round(danAktualni * 1e6) / 1e6;
-        vzdalenostAktualni = Math.round(vzdalenostAktualni * 1e6) / 1e6;
-        glompyAktualni = Math.round(glompyAktualni * 1e6) / 1e6;
-        zemekouleAktualni = Math.round(zemekouleAktualni * 1e6) / 1e6;
-        geldolfyAktualni = Math.round(geldolfyAktualni * 1e6) / 1e6;
+        bazenyAktualni = vzdalenostAktualni / 50 * koeficientZnacky;
+        vaclavakyAktualni = vzdalenostAktualni / 750 * koeficientZnacky;
 
         // a nastavím jako text do polí
-        if (palceAktualni < 0.001) {
-            palceEditText.setText("0.0");
-        } else {
-            palceEditText.setText(String.valueOf(palceAktualni));
-        }
-        if (penisyAktualni < 0.001) {
-            penisyEditText.setText("0.0");
-        } else {
-            penisyEditText.setText(String.valueOf(penisyAktualni));
-        }
-        if (schodyAktualni < 0.001) {
-            schodyEditText.setText("0.0");
-        } else {
-            schodyEditText.setText(String.valueOf(schodyAktualni));
-        }
-        if (sloniAktualni < 0.001) {
-            sloniEditText.setText("0.0");
-        } else {
-            sloniEditText.setText(String.valueOf(sloniAktualni));
-        }
-        if (fabieAktualni < 0.001) {
-            fabieEditText.setText("0.0");
-        } else {
-            fabieEditText.setText(String.valueOf(fabieAktualni));
-        }
-        if (danAktualni < 0.001) {
-            danEditText.setText("0.0");
-        } else {
-            danEditText.setText(String.valueOf(danAktualni));
-        }
-        if (vzdalenostAktualni < 0.001) {
-            vzdalenostEditText.setText("0.0");
-        } else {
-            vzdalenostEditText.setText(String.valueOf(vzdalenostAktualni));
-        }
-        if (glompyAktualni < 0.001) {
-            glompyEditText.setText("0.0");
-        } else {
-            glompyEditText.setText(String.valueOf(glompyAktualni));
-        }
-        if (zemekouleAktualni < 0.001) {
-            zemekouleEditText.setText("0.0");
-        } else {
-            zemekouleEditText.setText(String.valueOf(zemekouleAktualni));
-        }
-        if (geldolfyAktualni < 0.001) {
-            geldolfyEditText.setText("0.0");
-        } else {
-            geldolfyEditText.setText(String.valueOf(geldolfyAktualni));
-        }
+        palceEditText.setText(Cisla.formatuj(palceAktualni));
+        penisyEditText.setText(Cisla.formatuj(penisyAktualni));
+        schodyEditText.setText(Cisla.formatuj(schodyAktualni));
+        sloniEditText.setText(Cisla.formatuj(sloniAktualni));
+        fabieEditText.setText(Cisla.formatuj(fabieAktualni));
+        danEditText.setText(Cisla.formatuj(danAktualni));
+        vzdalenostEditText.setText(Cisla.formatuj(vzdalenostAktualni));
+        glompyEditText.setText(Cisla.formatuj(glompyAktualni));
+        zemekouleEditText.setText(Cisla.formatuj(zemekouleAktualni));
+        geldolfyEditText.setText(Cisla.formatuj(geldolfyAktualni));
+        bazenyEditText.setText(Cisla.formatuj(bazenyAktualni));
+        vaclavakyEditText.setText(Cisla.formatuj(vaclavakyAktualni));
     }
 
     private void pocitejGlompy(Editable objemEditable) {
-        String glompString = objemEditable.toString();
-
-        if (glompString.isEmpty()) {
-            glompString = "0";
-        }
-
-        glompyAktualni = Double.parseDouble(glompString);
+        glompyAktualni = Cisla.parsuj(objemEditable);
 
         // výpočet podle litrů
         vzdalenostAktualni = glompyAktualni * 1201120.1 / koeficientZnacky;
@@ -1058,80 +579,26 @@ public class VzdalenostFragment extends Fragment {
         stadionyAktualni = vzdalenostAktualni / 101.498 * koeficientZnacky;
         zemekouleAktualni = vzdalenostAktualni / 40075000 * koeficientZnacky;
         geldolfyAktualni = vzdalenostAktualni / (1201120.1 * 1000000) * koeficientZnacky;
-
-        // Zaokrouhlení na maximálně 6 desetinných míst
-        palceAktualni = Math.round(palceAktualni * 1e6) / 1e6;
-        penisyAktualni = Math.round(penisyAktualni * 1e6) / 1e6;
-        schodyAktualni = Math.round(schodyAktualni * 1e6) / 1e6;
-        sloniAktualni = Math.round(sloniAktualni * 1e6) / 1e6;
-        fabieAktualni = Math.round(fabieAktualni * 1e6) / 1e6;
-        danAktualni = Math.round(danAktualni * 1e6) / 1e6;
-        stadionyAktualni = Math.round(stadionyAktualni * 1e6) / 1e6;
-        vzdalenostAktualni = Math.round(vzdalenostAktualni * 1e6) / 1e6;
-        zemekouleAktualni = Math.round(zemekouleAktualni * 1e6) / 1e6;
-        geldolfyAktualni = Math.round(geldolfyAktualni * 1e6) / 1e6;
+        bazenyAktualni = vzdalenostAktualni / 50 * koeficientZnacky;
+        vaclavakyAktualni = vzdalenostAktualni / 750 * koeficientZnacky;
 
         // a nastavím jako text do polí
-        if (palceAktualni < 0.001) {
-            palceEditText.setText("0.0");
-        } else {
-            palceEditText.setText(String.valueOf(palceAktualni));
-        }
-        if (penisyAktualni < 0.001) {
-            penisyEditText.setText("0.0");
-        } else {
-            penisyEditText.setText(String.valueOf(penisyAktualni));
-        }
-        if (schodyAktualni < 0.001) {
-            schodyEditText.setText("0.0");
-        } else {
-            schodyEditText.setText(String.valueOf(schodyAktualni));
-        }
-        if (sloniAktualni < 0.001) {
-            sloniEditText.setText("0.0");
-        } else {
-            sloniEditText.setText(String.valueOf(sloniAktualni));
-        }
-        if (fabieAktualni < 0.001) {
-            fabieEditText.setText("0.0");
-        } else {
-            fabieEditText.setText(String.valueOf(fabieAktualni));
-        }
-        if (danAktualni < 0.001) {
-            danEditText.setText("0.0");
-        } else {
-            danEditText.setText(String.valueOf(danAktualni));
-        }
-        if (stadionyAktualni < 0.001) {
-            stadionyEditText.setText("0.0");
-        } else {
-            stadionyEditText.setText(String.valueOf(stadionyAktualni));
-        }
-        if (vzdalenostAktualni < 0.001) {
-            vzdalenostEditText.setText("0.0");
-        } else {
-            vzdalenostEditText.setText(String.valueOf(vzdalenostAktualni));
-        }
-        if (zemekouleAktualni < 0.001) {
-            zemekouleEditText.setText("0.0");
-        } else {
-            zemekouleEditText.setText(String.valueOf(zemekouleAktualni));
-        }
-        if (geldolfyAktualni < 0.001) {
-            geldolfyEditText.setText("0.0");
-        } else {
-            geldolfyEditText.setText(String.valueOf(geldolfyAktualni));
-        }
+        palceEditText.setText(Cisla.formatuj(palceAktualni));
+        penisyEditText.setText(Cisla.formatuj(penisyAktualni));
+        schodyEditText.setText(Cisla.formatuj(schodyAktualni));
+        sloniEditText.setText(Cisla.formatuj(sloniAktualni));
+        fabieEditText.setText(Cisla.formatuj(fabieAktualni));
+        danEditText.setText(Cisla.formatuj(danAktualni));
+        stadionyEditText.setText(Cisla.formatuj(stadionyAktualni));
+        vzdalenostEditText.setText(Cisla.formatuj(vzdalenostAktualni));
+        zemekouleEditText.setText(Cisla.formatuj(zemekouleAktualni));
+        geldolfyEditText.setText(Cisla.formatuj(geldolfyAktualni));
+        bazenyEditText.setText(Cisla.formatuj(bazenyAktualni));
+        vaclavakyEditText.setText(Cisla.formatuj(vaclavakyAktualni));
     }
 
     private void pocitejZemekoule(Editable objemEditable) {
-        String zemekouleString = objemEditable.toString();
-
-        if (zemekouleString.isEmpty()) {
-            zemekouleString = "0";
-        }
-
-        zemekouleAktualni = Double.parseDouble(zemekouleString);
+        zemekouleAktualni = Cisla.parsuj(objemEditable);
 
         // výpočet podle litrů
         vzdalenostAktualni = zemekouleAktualni * 40075000 / koeficientZnacky;
@@ -1144,80 +611,26 @@ public class VzdalenostFragment extends Fragment {
         stadionyAktualni = vzdalenostAktualni / 101.498 * koeficientZnacky;
         glompyAktualni = vzdalenostAktualni / 1201120.1 * koeficientZnacky;
         geldolfyAktualni = vzdalenostAktualni / (1201120.1 * 1000000) * koeficientZnacky;
-
-        // Zaokrouhlení na maximálně 6 desetinných míst
-        palceAktualni = Math.round(palceAktualni * 1e6) / 1e6;
-        penisyAktualni = Math.round(penisyAktualni * 1e6) / 1e6;
-        schodyAktualni = Math.round(schodyAktualni * 1e6) / 1e6;
-        sloniAktualni = Math.round(sloniAktualni * 1e6) / 1e6;
-        fabieAktualni = Math.round(fabieAktualni * 1e6) / 1e6;
-        danAktualni = Math.round(danAktualni * 1e6) / 1e6;
-        stadionyAktualni = Math.round(stadionyAktualni * 1e6) / 1e6;
-        glompyAktualni = Math.round(glompyAktualni * 1e6) / 1e6;
-        vzdalenostAktualni = Math.round(vzdalenostAktualni * 1e6) / 1e6;
-        geldolfyAktualni = Math.round(geldolfyAktualni * 1e6) / 1e6;
+        bazenyAktualni = vzdalenostAktualni / 50 * koeficientZnacky;
+        vaclavakyAktualni = vzdalenostAktualni / 750 * koeficientZnacky;
 
         // a nastavím jako text do polí
-        if (palceAktualni < 0.001) {
-            palceEditText.setText("0.0");
-        } else {
-            palceEditText.setText(String.valueOf(palceAktualni));
-        }
-        if (penisyAktualni < 0.001) {
-            penisyEditText.setText("0.0");
-        } else {
-            penisyEditText.setText(String.valueOf(penisyAktualni));
-        }
-        if (schodyAktualni < 0.001) {
-            schodyEditText.setText("0.0");
-        } else {
-            schodyEditText.setText(String.valueOf(schodyAktualni));
-        }
-        if (sloniAktualni < 0.001) {
-            sloniEditText.setText("0.0");
-        } else {
-            sloniEditText.setText(String.valueOf(sloniAktualni));
-        }
-        if (fabieAktualni < 0.001) {
-            fabieEditText.setText("0.0");
-        } else {
-            fabieEditText.setText(String.valueOf(fabieAktualni));
-        }
-        if (danAktualni < 0.001) {
-            danEditText.setText("0.0");
-        } else {
-            danEditText.setText(String.valueOf(danAktualni));
-        }
-        if (stadionyAktualni < 0.001) {
-            stadionyEditText.setText("0.0");
-        } else {
-            stadionyEditText.setText(String.valueOf(stadionyAktualni));
-        }
-        if (glompyAktualni < 0.001) {
-            glompyEditText.setText("0.0");
-        } else {
-            glompyEditText.setText(String.valueOf(glompyAktualni));
-        }
-        if (vzdalenostAktualni < 0.001) {
-            vzdalenostEditText.setText("0.0");
-        } else {
-            vzdalenostEditText.setText(String.valueOf(vzdalenostAktualni));
-        }
-        if (geldolfyAktualni < 0.001) {
-            geldolfyEditText.setText("0.0");
-        } else {
-            geldolfyEditText.setText(String.valueOf(geldolfyAktualni));
-        }
+        palceEditText.setText(Cisla.formatuj(palceAktualni));
+        penisyEditText.setText(Cisla.formatuj(penisyAktualni));
+        schodyEditText.setText(Cisla.formatuj(schodyAktualni));
+        sloniEditText.setText(Cisla.formatuj(sloniAktualni));
+        fabieEditText.setText(Cisla.formatuj(fabieAktualni));
+        danEditText.setText(Cisla.formatuj(danAktualni));
+        stadionyEditText.setText(Cisla.formatuj(stadionyAktualni));
+        glompyEditText.setText(Cisla.formatuj(glompyAktualni));
+        vzdalenostEditText.setText(Cisla.formatuj(vzdalenostAktualni));
+        geldolfyEditText.setText(Cisla.formatuj(geldolfyAktualni));
+        bazenyEditText.setText(Cisla.formatuj(bazenyAktualni));
+        vaclavakyEditText.setText(Cisla.formatuj(vaclavakyAktualni));
     }
 
     private void pocitejGeldolfy(Editable objemEditable) {
-        String geldolfString = objemEditable.toString();
-
-        if (geldolfString.isEmpty()) {
-            geldolfString = "0";
-        }
-
-        geldolfyAktualni = Double.parseDouble(geldolfString);
+        geldolfyAktualni = Cisla.parsuj(objemEditable);
 
         // výpočet podle litrů
         vzdalenostAktualni = geldolfyAktualni * (1201120.1 * 1000000)/ koeficientZnacky;
@@ -1230,69 +643,85 @@ public class VzdalenostFragment extends Fragment {
         stadionyAktualni = vzdalenostAktualni / 101.498 * koeficientZnacky;
         glompyAktualni = vzdalenostAktualni / 1201120.1 * koeficientZnacky;
         zemekouleAktualni = vzdalenostAktualni / 40075000 * koeficientZnacky;
-
-        // Zaokrouhlení na maximálně 6 desetinných míst
-        palceAktualni = Math.round(palceAktualni * 1e6) / 1e6;
-        penisyAktualni = Math.round(penisyAktualni * 1e6) / 1e6;
-        schodyAktualni = Math.round(schodyAktualni * 1e6) / 1e6;
-        sloniAktualni = Math.round(sloniAktualni * 1e6) / 1e6;
-        fabieAktualni = Math.round(fabieAktualni * 1e6) / 1e6;
-        danAktualni = Math.round(danAktualni * 1e6) / 1e6;
-        stadionyAktualni = Math.round(stadionyAktualni * 1e6) / 1e6;
-        glompyAktualni = Math.round(glompyAktualni * 1e6) / 1e6;
-        zemekouleAktualni = Math.round(zemekouleAktualni * 1e6) / 1e6;
-        vzdalenostAktualni = Math.round(vzdalenostAktualni * 1e6) / 1e6;
+        bazenyAktualni = vzdalenostAktualni / 50 * koeficientZnacky;
+        vaclavakyAktualni = vzdalenostAktualni / 750 * koeficientZnacky;
 
         // a nastavím jako text do polí
-        if (palceAktualni < 0.001) {
-            palceEditText.setText("0.0");
-        } else {
-            palceEditText.setText(String.valueOf(palceAktualni));
-        }
-        if (penisyAktualni < 0.001) {
-            penisyEditText.setText("0.0");
-        } else {
-            penisyEditText.setText(String.valueOf(penisyAktualni));
-        }
-        if (schodyAktualni < 0.001) {
-            schodyEditText.setText("0.0");
-        } else {
-            schodyEditText.setText(String.valueOf(schodyAktualni));
-        }
-        if (sloniAktualni < 0.001) {
-            sloniEditText.setText("0.0");
-        } else {
-            sloniEditText.setText(String.valueOf(sloniAktualni));
-        }
-        if (fabieAktualni < 0.001) {
-            fabieEditText.setText("0.0");
-        } else {
-            fabieEditText.setText(String.valueOf(fabieAktualni));
-        }
-        if (danAktualni < 0.001) {
-            danEditText.setText("0.0");
-        } else {
-            danEditText.setText(String.valueOf(danAktualni));
-        }
-        if (stadionyAktualni < 0.001) {
-            stadionyEditText.setText("0.0");
-        } else {
-            stadionyEditText.setText(String.valueOf(stadionyAktualni));
-        }
-        if (glompyAktualni < 0.001) {
-            glompyEditText.setText("0.0");
-        } else {
-            glompyEditText.setText(String.valueOf(glompyAktualni));
-        }
-        if (zemekouleAktualni < 0.001) {
-            zemekouleEditText.setText("0.0");
-        } else {
-            zemekouleEditText.setText(String.valueOf(zemekouleAktualni));
-        }
-        if (vzdalenostAktualni < 0.001) {
-            vzdalenostEditText.setText("0.0");
-        } else {
-            vzdalenostEditText.setText(String.valueOf(vzdalenostAktualni));
-        }
+        palceEditText.setText(Cisla.formatuj(palceAktualni));
+        penisyEditText.setText(Cisla.formatuj(penisyAktualni));
+        schodyEditText.setText(Cisla.formatuj(schodyAktualni));
+        sloniEditText.setText(Cisla.formatuj(sloniAktualni));
+        fabieEditText.setText(Cisla.formatuj(fabieAktualni));
+        danEditText.setText(Cisla.formatuj(danAktualni));
+        stadionyEditText.setText(Cisla.formatuj(stadionyAktualni));
+        glompyEditText.setText(Cisla.formatuj(glompyAktualni));
+        zemekouleEditText.setText(Cisla.formatuj(zemekouleAktualni));
+        vzdalenostEditText.setText(Cisla.formatuj(vzdalenostAktualni));
+        bazenyEditText.setText(Cisla.formatuj(bazenyAktualni));
+        vaclavakyEditText.setText(Cisla.formatuj(vaclavakyAktualni));
+    }
+
+    private void pocitejBazeny(Editable objemEditable) {
+        bazenyAktualni = Cisla.parsuj(objemEditable);
+
+        // výpočet podle metrů
+        vzdalenostAktualni = bazenyAktualni * 50 / koeficientZnacky;
+        palceAktualni = vzdalenostAktualni / 0.0254 * koeficientZnacky;
+        penisyAktualni = vzdalenostAktualni / 0.1312 * koeficientZnacky;
+        schodyAktualni = vzdalenostAktualni / 0.160036 * koeficientZnacky;
+        sloniAktualni = vzdalenostAktualni / 3.4909 * koeficientZnacky;
+        fabieAktualni = vzdalenostAktualni / 3.96 * koeficientZnacky;
+        danAktualni = vzdalenostAktualni / 19.684 * koeficientZnacky;
+        stadionyAktualni = vzdalenostAktualni / 101.498 * koeficientZnacky;
+        glompyAktualni = vzdalenostAktualni / 1201120.1 * koeficientZnacky;
+        zemekouleAktualni = vzdalenostAktualni / 40075000 * koeficientZnacky;
+        geldolfyAktualni = vzdalenostAktualni / (1201120.1 * 1000000) * koeficientZnacky;
+        vaclavakyAktualni = vzdalenostAktualni / 750 * koeficientZnacky;
+
+        // a nastavím jako text do polí
+        palceEditText.setText(Cisla.formatuj(palceAktualni));
+        penisyEditText.setText(Cisla.formatuj(penisyAktualni));
+        schodyEditText.setText(Cisla.formatuj(schodyAktualni));
+        sloniEditText.setText(Cisla.formatuj(sloniAktualni));
+        fabieEditText.setText(Cisla.formatuj(fabieAktualni));
+        danEditText.setText(Cisla.formatuj(danAktualni));
+        stadionyEditText.setText(Cisla.formatuj(stadionyAktualni));
+        glompyEditText.setText(Cisla.formatuj(glompyAktualni));
+        zemekouleEditText.setText(Cisla.formatuj(zemekouleAktualni));
+        geldolfyEditText.setText(Cisla.formatuj(geldolfyAktualni));
+        vzdalenostEditText.setText(Cisla.formatuj(vzdalenostAktualni));
+        vaclavakyEditText.setText(Cisla.formatuj(vaclavakyAktualni));
+    }
+
+    private void pocitejVaclavaky(Editable objemEditable) {
+        vaclavakyAktualni = Cisla.parsuj(objemEditable);
+
+        // výpočet podle metrů
+        vzdalenostAktualni = vaclavakyAktualni * 750 / koeficientZnacky;
+        palceAktualni = vzdalenostAktualni / 0.0254 * koeficientZnacky;
+        penisyAktualni = vzdalenostAktualni / 0.1312 * koeficientZnacky;
+        schodyAktualni = vzdalenostAktualni / 0.160036 * koeficientZnacky;
+        sloniAktualni = vzdalenostAktualni / 3.4909 * koeficientZnacky;
+        fabieAktualni = vzdalenostAktualni / 3.96 * koeficientZnacky;
+        danAktualni = vzdalenostAktualni / 19.684 * koeficientZnacky;
+        stadionyAktualni = vzdalenostAktualni / 101.498 * koeficientZnacky;
+        glompyAktualni = vzdalenostAktualni / 1201120.1 * koeficientZnacky;
+        zemekouleAktualni = vzdalenostAktualni / 40075000 * koeficientZnacky;
+        geldolfyAktualni = vzdalenostAktualni / (1201120.1 * 1000000) * koeficientZnacky;
+        bazenyAktualni = vzdalenostAktualni / 50 * koeficientZnacky;
+
+        // a nastavím jako text do polí
+        palceEditText.setText(Cisla.formatuj(palceAktualni));
+        penisyEditText.setText(Cisla.formatuj(penisyAktualni));
+        schodyEditText.setText(Cisla.formatuj(schodyAktualni));
+        sloniEditText.setText(Cisla.formatuj(sloniAktualni));
+        fabieEditText.setText(Cisla.formatuj(fabieAktualni));
+        danEditText.setText(Cisla.formatuj(danAktualni));
+        stadionyEditText.setText(Cisla.formatuj(stadionyAktualni));
+        glompyEditText.setText(Cisla.formatuj(glompyAktualni));
+        zemekouleEditText.setText(Cisla.formatuj(zemekouleAktualni));
+        geldolfyEditText.setText(Cisla.formatuj(geldolfyAktualni));
+        bazenyEditText.setText(Cisla.formatuj(bazenyAktualni));
+        vzdalenostEditText.setText(Cisla.formatuj(vzdalenostAktualni));
     }
 }

@@ -18,13 +18,13 @@
     <string name="glompy">Počet glompů</string>
     <string name="kolem_sveta">Počet objetých zeměkoulí</string>
     <string name="geldolfy">Počet geldolfů</string>
+    <string name="bazeny">Počet bazénů</string>
 
     <string name="zadej_plochu">Plocha</string>
     <string name="vaclavaky">Počet Václaváků</string>
     <string name="bzilion">Už je to bžilion?</string>
 
     <string name="cas">Čas</string>
-    <string name="doba">Počet dob</string>
     <string name="koeficient_zpozdeni">Zadej koeficient zpoždění</string>
     <string name="dneska">Počet dnesků</string>
     <string name="pozdejc">Počet pozdějců</string>
@@ -43,6 +43,17 @@
     <string name="prd_zvuk">Akustická intenzita prdu</string>
     <string name="prd_zvuk_nadpis">Intenzita: </string>
     <string name="prd_zvuk_nazev">Název prdu: </string>
+    <string name="analyzuj_prd">Zanalyzuj svůj prd</string>
+    <string name="prdnu_ted">Prdnu si teď</string>
+    <string name="zastav_nahravani">Zastav nahrávání!!!</string>
+    <string name="prehraj_prd">Přehraj nahraný prd</string>
+    <string name="prd_navod">Zmáčkni tlačítko, polož telefon zhruba 30 cm od zdroje a pusť to ven. Měření se samo zastaví po 10 sekundách. Výsledek je jen orientační – mikrofon v mobilu není kalibrovaný.</string>
+    <string name="prd_merim">Poslouchám… právě teď %1$d dB</string>
+    <string name="prd_vysledek">Nejhlasitější okamžik: %1$d dB</string>
+    <string name="prd_mikrofon_chyba">Mikrofon se nepodařilo spustit.</string>
+    <string name="prd_bez_mikrofonu">Bez přístupu k mikrofonu prd nezměřím.</string>
+    <string name="prd_db">%1$d dB</string>
+    <string name="prd_db_nad_max">&gt;125 dB</string>
 
     <string name="je_to_bzilion">Todlecto ještě neni bžilion velký, kemo…</string>
     <string name="neni_to_bzilion">Todle je fakt bžilion velký…</string>

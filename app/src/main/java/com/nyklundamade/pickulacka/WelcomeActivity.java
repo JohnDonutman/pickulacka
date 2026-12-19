@@ -10,6 +10,8 @@ import androidx.activity.result.IntentSenderRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import com.google.android.gms.ads.MobileAds;
 import com.google.android.gms.tasks.Task;
 import com.google.android.play.core.appupdate.AppUpdateInfo;
@@ -24,28 +26,31 @@ import com.google.android.ump.UserMessagingPlatform;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import static android.content.ContentValues.TAG;
 
 public class WelcomeActivity extends AppCompatActivity {
+
+    private static final String TAG = "WelcomeActivity";
 
     ActivityResultLauncher<IntentSenderRequest> activityResultLauncher = registerForActivityResult(
             new ActivityResultContracts.StartIntentSenderForResult(),
             result -> {
                 // handle callback
+                // Zrušená i nepovedená aktualizace pustí uživatele dál do aplikace
+                // (dřív se kontrola spouštěla znovu a při chybě se aplikace zacyklila).
                 if (result.getResultCode() != RESULT_OK) {
-                    Log.d(TAG, "Nepovedl se update");
-                    // If the update is cancelled or fails,
-                    // you can request to start the update again.
-                    zkontrolujAktualizace();
+                    Log.d(TAG, "Nepovedl se update: " + result.getResultCode());
                 } else {
                     Log.d(TAG, "Update se povedl");
-                    ukazHlavniAktivitu();
                 }
+                ukazHlavniAktivitu();
             });
 
     private ConsentInformation consentInformation;
     // Use an atomic boolean to initialize the Google Mobile Ads SDK and load ads once.
     private final AtomicBoolean isMobileAdsInitializeCalled = new AtomicBoolean(false);
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable poAnimaci = this::zjistitSouhlasGdpr;
+    private boolean hlavniAktivitaSpustena = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,16 +62,14 @@ public class WelcomeActivity extends AppCompatActivity {
         Animation animSpsoaLogo = AnimationUtils.loadAnimation(this, R.anim.welcome_sc);
         imgvwSpsoa.startAnimation(animSpsoaLogo); // spuštění samotné animace
 
-        Thread thrdWlcmscrnDelay = new Thread(() -> {
-            try {
-                Thread.sleep(4000);
-                zjistitSouhlasGdpr();
-            } catch (InterruptedException e) {
-                Log.d(TAG, "Vlákno animace přerušeno: " + e.getMessage());
-            }
-        });
+        // Po doběhnutí animace (na hlavním vlákně – UMP formulář to vyžaduje)
+        handler.postDelayed(poAnimaci, 4000);
+    }
 
-        thrdWlcmscrnDelay.start();
+    @Override
+    protected void onDestroy() {
+        handler.removeCallbacks(poAnimaci);
+        super.onDestroy();
     }
 
     private void zkontrolujAktualizace() {
@@ -171,6 +174,10 @@ public class WelcomeActivity extends AppCompatActivity {
     }
 
     private void ukazHlavniAktivitu() {
+        if (hlavniAktivitaSpustena || isFinishing() || isDestroyed()) {
+            return;
+        }
+        hlavniAktivitaSpustena = true;
         Intent intent = new Intent(this, MainActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
         startActivity(intent);

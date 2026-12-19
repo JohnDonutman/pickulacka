@@ -3,7 +3,6 @@ package com.nyklundamade.pickulacka.fragmenty;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.InputFilter;
-import android.text.Spanned;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -12,12 +11,10 @@ import android.widget.*;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import com.nyklundamade.pickulacka.Cisla;
 import com.nyklundamade.pickulacka.R;
 import com.nyklundamade.pickulacka.enumTridy.PlochaEnum;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class PlochaFragment extends Fragment {
 
@@ -75,23 +72,7 @@ public class PlochaFragment extends Fragment {
         stadionyAktualni = 0.0;
         vaclavakyAktualni = 0.0;
 
-        InputFilter decimalFilter = new InputFilter() {
-            final Pattern pattern = Pattern.compile("[0-9]*\\.?[0-9]*");
-
-            @Override
-            public CharSequence filter(CharSequence source, int start, int end, Spanned dest, int dstart, int dend) {
-                StringBuilder builder = new StringBuilder(dest);
-                builder.replace(dstart, dend, source.subSequence(start, end).toString());
-
-                Matcher matcher = pattern.matcher(builder.toString());
-
-                if (!matcher.matches()) {
-                    return "";
-                }
-
-                return null;
-            }
-        };
+        InputFilter decimalFilter = Cisla.desetinnyFiltr();
 
         plochaEditText = view.findViewById(R.id.editTextPlocha);
         stadionyEditText = view.findViewById(R.id.editTextStadiony);
@@ -159,21 +140,9 @@ public class PlochaFragment extends Fragment {
                 stadionyAktualni = stadionyAktualni * nasobitel * koeficientZnacky;
                 vaclavakyAktualni = vaclavakyAktualni * nasobitel * koeficientZnacky;
 
-                // Zaokrouhlení na maximálně 6 desetinných míst
-                stadionyAktualni = Math.round(stadionyAktualni * 1e6) / 1e6;
-                vaclavakyAktualni = Math.round(vaclavakyAktualni * 1e6) / 1e6;
-
                 // a nastavím jako text do polí
-                if (stadionyAktualni < 0.001) {
-                    stadionyEditText.setText("0.0");
-                } else {
-                    stadionyEditText.setText(String.valueOf(stadionyAktualni));
-                }
-                if (vaclavakyAktualni < 0.001) {
-                    vaclavakyEditText.setText("0.0");
-                } else {
-                    vaclavakyEditText.setText(String.valueOf(vaclavakyAktualni));
-                }
+                stadionyEditText.setText(Cisla.formatuj(stadionyAktualni));
+                vaclavakyEditText.setText(Cisla.formatuj(vaclavakyAktualni));
 
                 if (vaclavakyAktualni > 2.56897) {
                     bzilionTextView.setText(R.string.neni_to_bzilion);
@@ -220,32 +189,14 @@ public class PlochaFragment extends Fragment {
     }
 
     private void pocitejPlochu(Editable editable) {
-        String plochaString = editable.toString();
-
-        if (plochaString.isEmpty()) {
-            plochaString = "0";
-        }
-
-        plochaAktualni = Double.parseDouble(plochaString);
+        plochaAktualni = Cisla.parsuj(editable);
 
         // výpočet podle litrů
         stadionyAktualni = plochaAktualni / 7140 * koeficientZnacky;
         vaclavakyAktualni = plochaAktualni / 42255 * koeficientZnacky;
 
-        // Zaokrouhlení na maximálně 6 desetinných míst
-        stadionyAktualni = Math.round(stadionyAktualni * 1e6) / 1e6;
-        vaclavakyAktualni = Math.round(vaclavakyAktualni * 1e6) / 1e6;
-
-        if (stadionyAktualni < 0.001) {
-            stadionyEditText.setText("0.0");
-        } else {
-            stadionyEditText.setText(String.valueOf(stadionyAktualni));
-        }
-        if (vaclavakyAktualni < 0.001) {
-            vaclavakyEditText.setText("0.0");
-        } else {
-            vaclavakyEditText.setText(String.valueOf(vaclavakyAktualni));
-        }
+        stadionyEditText.setText(Cisla.formatuj(stadionyAktualni));
+        vaclavakyEditText.setText(Cisla.formatuj(vaclavakyAktualni));
 
         if (vaclavakyAktualni > 2.56897) {
             bzilionTextView.setText(R.string.neni_to_bzilion);
@@ -255,32 +206,14 @@ public class PlochaFragment extends Fragment {
     }
 
     private void pocitejStadiony(Editable editable) {
-        String stadionString = editable.toString();
-
-        if (stadionString.isEmpty()) {
-            stadionString = "0";
-        }
-
-        stadionyAktualni = Double.parseDouble(stadionString);
+        stadionyAktualni = Cisla.parsuj(editable);
 
         // výpočet podle litrů
         plochaAktualni = stadionyAktualni * 7140 / koeficientZnacky;
         vaclavakyAktualni = plochaAktualni / 42255 * koeficientZnacky;
 
-        // Zaokrouhlení na maximálně 6 desetinných míst
-        plochaAktualni = Math.round(plochaAktualni * 1e6) / 1e6;
-        vaclavakyAktualni = Math.round(vaclavakyAktualni * 1e6) / 1e6;
-
-        if (plochaAktualni < 0.001) {
-            plochaEditText.setText("0.0");
-        } else {
-            plochaEditText.setText(String.valueOf(plochaAktualni));
-        }
-        if (vaclavakyAktualni < 0.001) {
-            vaclavakyEditText.setText("0.0");
-        } else {
-            vaclavakyEditText.setText(String.valueOf(vaclavakyAktualni));
-        }
+        plochaEditText.setText(Cisla.formatuj(plochaAktualni));
+        vaclavakyEditText.setText(Cisla.formatuj(vaclavakyAktualni));
 
         if (vaclavakyAktualni > 2.56897) {
             bzilionTextView.setText(R.string.neni_to_bzilion);
@@ -290,32 +223,14 @@ public class PlochaFragment extends Fragment {
     }
 
     private void pocitejVaclavaky(Editable editable) {
-        String vaclavakString = editable.toString();
-
-        if (vaclavakString.isEmpty()) {
-            vaclavakString = "0";
-        }
-
-        vaclavakyAktualni = Double.parseDouble(vaclavakString);
+        vaclavakyAktualni = Cisla.parsuj(editable);
 
         // výpočet podle litrů
         plochaAktualni = vaclavakyAktualni * 42255 / koeficientZnacky;
         stadionyAktualni = plochaAktualni / 7140 * koeficientZnacky;
 
-        // Zaokrouhlení na maximálně 6 desetinných míst
-        stadionyAktualni = Math.round(stadionyAktualni * 1e6) / 1e6;
-        plochaAktualni = Math.round(plochaAktualni * 1e6) / 1e6;
-
-        if (stadionyAktualni < 0.001) {
-            stadionyEditText.setText("0.0");
-        } else {
-            stadionyEditText.setText(String.valueOf(stadionyAktualni));
-        }
-        if (plochaAktualni < 0.001) {
-            plochaEditText.setText("0.0");
-        } else {
-            plochaEditText.setText(String.valueOf(plochaAktualni));
-        }
+        stadionyEditText.setText(Cisla.formatuj(stadionyAktualni));
+        plochaEditText.setText(Cisla.formatuj(plochaAktualni));
 
         if (vaclavakyAktualni > 2.56897) {
             bzilionTextView.setText(R.string.neni_to_bzilion);
