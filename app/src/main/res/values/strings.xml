@@ -47,6 +47,7 @@
     <string name="prdnu_ted">Prdnu si teď</string>
     <string name="zastav_nahravani">Zastav nahrávání!!!</string>
     <string name="prehraj_prd">Přehraj nahraný prd</string>
+    <string name="prehravam_prd">Přehrávám…</string>
     <string name="prd_navod">Zmáčkni tlačítko, polož telefon zhruba 30 cm od zdroje a pusť to ven. Měření se samo zastaví po 10 sekundách. Výsledek je jen orientační – mikrofon v mobilu není kalibrovaný.</string>
     <string name="prd_merim">Poslouchám… právě teď %1$d dB</string>
     <string name="prd_vysledek">Nejhlasitější okamžik: %1$d dB</string>

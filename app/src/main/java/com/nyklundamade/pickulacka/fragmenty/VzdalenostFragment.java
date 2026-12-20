@@ -94,6 +94,8 @@ public class VzdalenostFragment extends Fragment {
                 bazenyEditText.removeTextChangedListener(textWatcher);
                 vaclavakyEditText.removeTextChangedListener(textWatcher);
 
+                Cisla.vymazNulu(editText);
+
                 editText.addTextChangedListener(textWatcher);
             }
         }

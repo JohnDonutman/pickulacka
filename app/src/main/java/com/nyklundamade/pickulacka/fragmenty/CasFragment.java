@@ -75,6 +75,7 @@ public class CasFragment extends Fragment {
     private final View.OnFocusChangeListener onFocusChangeListener = (v, hasFocus) -> {
         if (hasFocus) {
             odeberListenery();
+            Cisla.vymazNulu((EditText) v);
             ((EditText) v).addTextChangedListener(textWatcher);
         }
     };

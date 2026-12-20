@@ -55,6 +55,8 @@ public class PlochaFragment extends Fragment {
                 vaclavakyEditText.removeTextChangedListener(textWatcher);
                 plochaEditText.removeTextChangedListener(textWatcher);
 
+                Cisla.vymazNulu(editText);
+
                 editText.addTextChangedListener(textWatcher);
             }
         }

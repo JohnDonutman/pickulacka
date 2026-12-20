@@ -10,13 +10,23 @@ android {
         applicationId = "com.nyklundamade.pickulacka"
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
-        versionName = "1.7"
+        versionCode = 12
+        versionName = "1.8"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "TEST_DEVICE_ID", "\"\"")
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {
+        debug {
+            // Hash testovacího telefonu (vypíše ho AdMob/UMP do Logcatu). Jen pro ladicí verzi:
+            // testovací reklamy a vynucený formulář GDPR jako v EU.
+            buildConfigField("String", "TEST_DEVICE_ID", "\"C352EA010C0305993CF2406A8CE887EA\"")
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

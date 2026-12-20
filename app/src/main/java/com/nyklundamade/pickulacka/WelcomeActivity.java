@@ -57,6 +57,7 @@ public class WelcomeActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         setContentView(R.layout.activity_welcome);
+        Reklamy.nastavTestovaciReklamy();
 
         ImageView imgvwSpsoa = findViewById(R.id.imageViewLogo);
         Animation animSpsoaLogo = AnimationUtils.loadAnimation(this, R.anim.welcome_sc);
@@ -132,10 +133,7 @@ public class WelcomeActivity extends AppCompatActivity {
     private void zjistitSouhlasGdpr() {
         // Set tag for under age of consent. false means users are not under age
         // of consent.
-        ConsentRequestParameters params = new ConsentRequestParameters
-                .Builder()
-                .setTagForUnderAgeOfConsent(false)
-                .build();
+        ConsentRequestParameters params = Reklamy.parametrySouhlasu(this);
 
         consentInformation = UserMessagingPlatform.getConsentInformation(this);
         consentInformation.requestConsentInfoUpdate(

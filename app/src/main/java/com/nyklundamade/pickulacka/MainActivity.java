@@ -33,6 +33,7 @@ public class MainActivity extends FragmentActivity {
         // Reklamu načteme jen tehdy, když to souhlas uživatele (GDPR/UMP) dovoluje
         AdView bannerAd = findViewById(R.id.adView);
         if (UserMessagingPlatform.getConsentInformation(this).canRequestAds()) {
+            Reklamy.nastavTestovaciReklamy();
             AdRequest adRequest = new AdRequest.Builder().build();
             bannerAd.loadAd(adRequest);
         }
@@ -91,13 +92,20 @@ public class MainActivity extends FragmentActivity {
      */
     private void nastavOdsazeniOdSystemovychList() {
         View koren = findViewById(R.id.hlavniLayout);
+        View spodniMenu = findViewById(R.id.bottomNavigationDolniMenu);
         ViewCompat.setOnApplyWindowInsetsListener(koren, (v, insets) -> {
             Insets listy = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-            Insets klavesnice = insets.getInsets(WindowInsetsCompat.Type.ime());
-            int spodek = Math.max(0, klavesnice.bottom - listy.bottom);
-            v.setPadding(listy.left, listy.top, listy.right, spodek);
+            boolean klavesniceVidet = insets.isVisible(WindowInsetsCompat.Type.ime());
+            int klavesnice = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+            // S klávesnicí se celý obsah (i spodní menu) zvedne přesně o její výšku,
+            // bez ní menu leží na spodním okraji a samo se odsadí od navigační lišty.
+            v.setPadding(listy.left, listy.top, listy.right, klavesniceVidet ? klavesnice : 0);
+            spodniMenu.setPadding(0, 0, 0, klavesniceVidet ? 0 : listy.bottom);
             return insets;
         });
+        // Vlastní odsazení menu místo výchozího z knihovny Material, které počítá
+        // i s výškou klávesnice a menu pak vyjede vysoko nad ni.
+        ViewCompat.setOnApplyWindowInsetsListener(spodniMenu, (v, insets) -> insets);
 
         // Ikony ve stavovém řádku: tmavé ve světlém režimu, světlé v tmavém
         boolean tmavyRezim = (getResources().getConfiguration().uiMode

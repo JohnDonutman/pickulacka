@@ -356,6 +356,10 @@ public class PrdyFragment extends Fragment implements MeracHlasitosti.Posluchac 
             player.setDataSource(souborNahravky.getAbsolutePath());
             player.prepare();
             player.start();
+            // Ať uživatel ví, že se přehrává – tlačítko zešedne, dokud přehrávání neskončí
+            prehrajPrdButton.setEnabled(false);
+            prehrajPrdButton.setText(R.string.prehravam_prd);
+            prdNahrajButton.setEnabled(false);
         } catch (IOException | RuntimeException e) {
             Log.e(LOG_TAG, "Přehrání se nepodařilo", e);
             uvolniPrehravac();
@@ -366,6 +370,11 @@ public class PrdyFragment extends Fragment implements MeracHlasitosti.Posluchac 
         if (player != null) {
             player.release();
             player = null;
+        }
+        if (prehrajPrdButton != null) {
+            prehrajPrdButton.setEnabled(true);
+            prehrajPrdButton.setText(R.string.prehraj_prd);
+            prdNahrajButton.setEnabled(true);
         }
     }
 

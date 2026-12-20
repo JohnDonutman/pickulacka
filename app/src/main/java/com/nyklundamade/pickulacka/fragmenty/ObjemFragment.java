@@ -60,6 +60,8 @@ public class ObjemFragment extends Fragment {
                 nadrzeFabieEditText.removeTextChangedListener(textWatcher);
                 objemEditText.removeTextChangedListener(textWatcher);
 
+                Cisla.vymazNulu(editText);
+
                 editText.addTextChangedListener(textWatcher);
             }
         }

@@ -2,6 +2,7 @@ package com.nyklundamade.pickulacka;
 
 import android.text.InputFilter;
 import android.text.Spanned;
+import android.widget.EditText;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -27,6 +28,15 @@ public final class Cisla {
             builder.replace(dstart, dend, source.subSequence(start, end).toString());
             return POVOLENY_VSTUP.matcher(builder).matches() ? null : "";
         };
+    }
+
+    /**
+     * Když je v poli jen nula (např. "0.0"), vymaže ho, ať se dá rovnou psát.
+     */
+    public static void vymazNulu(EditText pole) {
+        if (parsuj(pole.getText()) == 0.0 && pole.length() > 0) {
+            pole.setText("");
+        }
     }
 
     /**
